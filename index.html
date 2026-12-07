@@ -2453,6 +2453,85 @@
     flex: 1; height: 8px; border-radius: 4px; border: 1px solid var(--line);
   }
 
+  /* Trilho de spots */
+  .devices li.track-card { flex-direction: column; align-items: stretch; gap: 12px; padding: 14px; }
+  .track-card .row1 { display: flex; align-items: center; gap: 8px; width: 100%; }
+  .track-stage {
+    position: relative; height: 128px; border-radius: 12px; overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 0%, #2a241d 0%, #14110e 70%);
+    border: 1px solid rgba(255,255,255,.06);
+  }
+  .track-rail {
+    position: absolute; top: 12px; left: 10px; right: 10px; height: 7px; border-radius: 4px;
+    background: linear-gradient(180deg, #4a4540, #1f1c19);
+    box-shadow: 0 2px 6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .track-spots { position: absolute; inset: 0; display: flex; justify-content: space-around; padding: 0 6px; }
+  .track-spot {
+    position: relative; flex: 0 1 72px; height: 100%; padding: 0; border: 0; background: none;
+    cursor: pointer; font: inherit; color: inherit; -webkit-tap-highlight-color: transparent;
+  }
+  .track-spot .ts-stem {
+    position: absolute; top: 18px; left: 50%; width: 3px; height: 8px; transform: translateX(-50%);
+    background: #3b3632;
+  }
+  .track-spot .ts-head {
+    position: absolute; top: 25px; left: 50%; width: 20px; height: 26px; transform: translateX(-50%);
+    border-radius: 5px 5px 9px 9px; background: linear-gradient(90deg, #2b2724, #4d4741 45%, #2b2724);
+    box-shadow: 0 3px 6px rgba(0,0,0,.5); transition: outline-color .15s;
+    outline: 2px solid transparent; outline-offset: 3px;
+  }
+  .track-spot .ts-head::after {
+    content: ""; position: absolute; left: 3px; right: 3px; bottom: 2px; height: 5px; border-radius: 50%;
+    background: rgba(var(--c), calc(.15 + var(--b) * .85));
+    box-shadow: 0 0 calc(var(--b) * 14px) calc(var(--b) * 3px) rgba(var(--c), var(--b));
+  }
+  .track-spot:not(.on) .ts-head::after { background: #1a1816; box-shadow: none; }
+  .track-spot .ts-beam {
+    position: absolute; top: 49px; left: 50%; width: 84px; height: 62px; transform: translateX(-50%);
+    clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+    background: linear-gradient(180deg, rgba(var(--c), calc(.35 + var(--b) * .45)), rgba(var(--c), 0));
+    opacity: var(--b); transition: opacity .3s ease; pointer-events: none;
+  }
+  .track-spot .ts-label {
+    position: absolute; left: 0; right: 0; bottom: 6px; text-align: center;
+    font-size: 12px; font-weight: 600; color: rgba(255,255,255,.45); line-height: 1.1;
+  }
+  .track-spot .ts-label small { display: block; font-size: 10px; font-weight: 500; opacity: .8; }
+  .track-spot.on .ts-label { color: rgba(255,255,255,.9); }
+  .track-spot.sel .ts-head { outline-color: var(--accent); }
+  .track-spot:focus-visible .ts-head { outline-color: var(--accent); }
+
+  .track-target, .track-scenes { display: flex; flex-wrap: wrap; gap: 6px; }
+  .track-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line);
+    background: transparent; color: var(--muted); font: inherit; font-size: 11.5px; font-weight: 600;
+    cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+  }
+  .track-chip:hover { color: var(--ink); border-color: var(--accent-soft); }
+  .track-chip.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  .track-chip .scene-dots { display: inline-flex; }
+  .track-chip .scene-dots i { width: 8px; height: 8px; border-radius: 50%; margin-left: -3px; box-shadow: 0 0 0 1.5px var(--paper); }
+  .track-chip .scene-dots i:first-child { margin-left: 0; }
+
+  .light-row input[type=range].track-hue {
+    background: linear-gradient(90deg, hsl(0,100%,55%), hsl(60,100%,55%), hsl(120,100%,50%), hsl(180,100%,50%), hsl(240,100%,60%), hsl(300,100%,55%), hsl(359,100%,55%));
+    height: 8px; border-radius: 4px;
+  }
+  .light-row input[type=range].track-hue.is-white { opacity: .55; }
+  .light-row input[type=range].track-hue::-webkit-slider-thumb { background: #fff; border-color: rgba(0,0,0,.25); }
+
+  .track-swatches { display: flex; justify-content: space-between; gap: 4px; }
+  .track-swatch {
+    width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer;
+    background: var(--c); border: 2px solid var(--paper);
+    box-shadow: 0 0 0 1px var(--line); transition: transform .12s, box-shadow .12s;
+  }
+  .track-swatch.white { background: radial-gradient(circle at 35% 35%, #fff, var(--c)); }
+  .track-swatch:hover { transform: scale(1.12); }
+  .track-swatch.on { box-shadow: 0 0 0 2px var(--ink); }
+
   /* Picker modal */
   .picker-search { width: 100%; margin-bottom: 8px; }
   .picker-list {
@@ -3950,6 +4029,8 @@
 
   // ===== Home Assistant integration =====
   const haEntities = new Map(); // entity_id -> entity object
+  const trackSel = new Map();   // trilho de spots: room.id -> entity_id selecionado ("" = todos)
+  let trackBusy = false;        // trilho de spots: usuário arrastando um slider
   let haEnabled = false;
   let haConfigured = false;
   let haOnline = false;
@@ -4696,6 +4777,8 @@
     const roomPowerBtn = document.getElementById("room-power-off");
     if (roomPowerBtn) roomPowerBtn.hidden = true;
     if (!room) return;
+    // Usuário arrastando um controle do trilho: o poll não pode reconstruir o painel no meio do gesto.
+    if (trackBusy && list.querySelector(".track-card")) { if (roomPowerBtn) roomPowerBtn.hidden = false; return; }
     if (!haEnabled) {
       list.innerHTML = "";
       addBtn.hidden = true;
@@ -4723,9 +4806,14 @@
         if ((dom === "sensor" || dom === "binary_sensor") && haEntities.has(id)) sensors.push(id);
         else interactive.push(dev);
       }
+      // 2+ spots coloridos no cômodo viram um card único de trilho.
+      const spots = interactive.map(devId).filter(isTrackSpot)
+        .sort((x, y) => entityDisplay(x).name.localeCompare(entityDisplay(y).name, "pt-BR", { numeric: true }));
+      if (spots.length >= 2) list.appendChild(buildTrackCard(spots, room));
       for (const dev of interactive) {
         const id = devId(dev);
         const dom = entityDomain(id);
+        if (spots.length >= 2 && spots.includes(id)) continue;
         let li;
         if (dom === "camera" && haEntities.has(id))       li = buildCameraCard(id, room);
         else if (dom === "climate" && haEntities.has(id)) li = buildClimateRow(id, room);
@@ -4984,6 +5072,234 @@
       row.appendChild(picker);
       li.appendChild(row);
     }
+
+    return li;
+  }
+
+  // ===== Trilho de spots =====
+  // Luzes "spot" coloridas do mesmo cômodo são desenhadas como um trilho:
+  // toca num spot para ajustá-lo sozinho, ou "Todos" para o trilho inteiro.
+  window.addEventListener("pointerup", () => { trackBusy = false; });
+  window.addEventListener("pointercancel", () => { trackBusy = false; });
+
+  const TRACK_WHITE = [255, 236, 214];
+  const TRACK_SWATCHES = [
+    { t: "Branco", white: true },
+    { t: "Âmbar", hs: [35, 90] }, { t: "Laranja", hs: [20, 100] }, { t: "Vermelho", hs: [0, 100] },
+    { t: "Rosa", hs: [330, 70] }, { t: "Roxo", hs: [275, 85] }, { t: "Azul", hs: [225, 100] },
+    { t: "Ciano", hs: [185, 90] }, { t: "Verde", hs: [130, 85] },
+  ];
+  // Cena: lista de { hs | white, pct } aplicada spot a spot (repete se houver mais spots).
+  const TRACK_SCENES = [
+    { t: "Foco",      steps: [{ white: true, pct: 100 }] },
+    { t: "Trabalho",  steps: [{ white: true, pct: 70 }] },
+    { t: "Aconchego", steps: [{ hs: [28, 85], pct: 35 }] },
+    { t: "Pôr do sol", steps: [{ hs: [20, 90], pct: 45 }, { hs: [350, 80], pct: 45 }, { hs: [290, 75], pct: 45 }] },
+    { t: "Neon",      steps: [{ hs: [190, 100], pct: 70 }, { hs: [280, 100], pct: 70 }, { hs: [320, 100], pct: 70 }] },
+    { t: "Noite",     steps: [{ hs: [25, 90], pct: 8 }] },
+  ];
+
+  function isTrackSpot(id) {
+    if (entityDomain(id) !== "light") return false;
+    const e = haEntities.get(id);
+    if (!e) return false;
+    return /spot/i.test(e.attributes.friendly_name || id) && lightCapabilities(e).hasColor;
+  }
+  // Estado legível de um spot: { on, pct, white, hs, rgb }
+  function spotState(id) {
+    const e = haEntities.get(id);
+    const a = (e && e.attributes) || {};
+    const on = !!e && e.state === "on";
+    const pct = a.brightness != null ? Math.max(1, Math.round(a.brightness * 100 / 255)) : (on ? 100 : 0);
+    const hs = Array.isArray(a.hs_color) ? a.hs_color : null;
+    const white = !hs || a.color_mode === "white";
+    const rgb = white ? TRACK_WHITE : hsToRgb(hs[0], hs[1]);
+    return { on, pct, white, hs, rgb };
+  }
+
+  // Atualiza o estado local na hora (o Tuya demora a refletir) e manda pro HA.
+  async function trackSend(calls) {
+    for (const c of calls) {
+      for (const id of c.ids) {
+        const e = haEntities.get(id);
+        if (!e) continue;
+        const a = e.attributes;
+        if (c.service === "turn_off") { e.state = "off"; continue; }
+        e.state = "on";
+        if (c.data.brightness_pct != null) a.brightness = Math.round(c.data.brightness_pct * 2.55);
+        if (c.data.white) { a.color_mode = "white"; a.hs_color = null; }
+        if (c.data.hs_color) { a.color_mode = "hs"; a.hs_color = c.data.hs_color; }
+      }
+    }
+    renderDevicesPanel(currentRoom());
+    const rs = await Promise.all(calls.map(c =>
+      api("POST", `/ha/services/light/${c.service}`, { entity_id: c.ids.length === 1 ? c.ids[0] : c.ids, ...c.data })));
+    const bad = rs.find(r => !r.ok);
+    if (bad) showToast((bad.data && bad.data.error) || "Erro ao comandar os spots", "error");
+    setTimeout(haPoll, 1200);
+  }
+
+  function buildTrackCard(spots, room) {
+    let sel = trackSel.get(room.id) || "";
+    if (sel && !spots.includes(sel)) sel = "";
+    const targets = sel ? [sel] : spots;
+    const states = spots.map(spotState);
+    const lead = spotState(targets.find(id => spotState(id).on) || targets[0]);
+    const onCount = states.filter(s => s.on).length;
+    const anyTargetOn = targets.some(id => spotState(id).on);
+    const shortName = id => {
+      const n = entityDisplay(id).name.match(/(\d+)\s*$/);
+      return n ? n[1] : String(spots.indexOf(id) + 1);
+    };
+
+    const li = document.createElement("li");
+    li.className = "track-card";
+    li.addEventListener("pointerdown", (ev) => { if (ev.target.matches("input[type=range]")) trackBusy = true; });
+
+    // Cabeçalho
+    const row1 = document.createElement("div");
+    row1.className = "row1";
+    row1.innerHTML =
+      `<div class="dev-icon ${onCount ? "on" : "off"}">${svgIcon("bulb")}</div>` +
+      `<div class="dev-body"><div class="dev-name">Trilho de spots</div>` +
+      `<div class="dev-state is-${onCount ? "on" : "off"}">${onCount ? `${onCount} de ${spots.length} acesos` : "desligado"}</div></div>`;
+    const power = document.createElement("button");
+    power.type = "button";
+    power.className = "dev-ctrl power" + (anyTargetOn ? " on" : "");
+    power.title = (anyTargetOn ? "Desligar " : "Ligar ") + (sel ? entityDisplay(sel).name : "todos");
+    power.appendChild(createPowerIcon());
+    power.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      trackSend([{ ids: targets, service: anyTargetOn ? "turn_off" : "turn_on", data: {} }]);
+    });
+    row1.appendChild(power);
+    li.appendChild(row1);
+
+    // Palco: trilho + spots com facho na cor/brilho atual
+    const stage = document.createElement("div");
+    stage.className = "track-stage";
+    stage.innerHTML = `<div class="track-rail"></div>`;
+    const row = document.createElement("div");
+    row.className = "track-spots";
+    spots.forEach((id, i) => {
+      const s = states[i];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "track-spot" + (s.on ? " on" : "") + (sel === id ? " sel" : "");
+      b.style.setProperty("--c", `${Math.round(s.rgb[0])}, ${Math.round(s.rgb[1])}, ${Math.round(s.rgb[2])}`);
+      b.style.setProperty("--b", s.on ? (0.25 + 0.75 * s.pct / 100).toFixed(2) : 0);
+      b.title = `${entityDisplay(id).name} · ${s.on ? s.pct + "%" : "desligado"}`;
+      b.innerHTML = `<span class="ts-stem"></span><span class="ts-head"></span><span class="ts-beam"></span>` +
+        `<span class="ts-label">${escapeHtml(shortName(id))}<small>${s.on ? s.pct + "%" : "off"}</small></span>`;
+      b.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        trackSel.set(room.id, sel === id ? "" : id);
+        renderDevicesPanel(currentRoom());
+      });
+      row.appendChild(b);
+    });
+    stage.appendChild(row);
+    li.appendChild(stage);
+
+    // Alvo dos controles
+    const tgt = document.createElement("div");
+    tgt.className = "track-target";
+    const allBtn = document.createElement("button");
+    allBtn.type = "button";
+    allBtn.className = "track-chip" + (sel ? "" : " on");
+    allBtn.textContent = "Todos";
+    allBtn.addEventListener("click", () => { trackSel.set(room.id, ""); renderDevicesPanel(currentRoom()); });
+    tgt.appendChild(allBtn);
+    for (const id of spots) {
+      const c = document.createElement("button");
+      c.type = "button";
+      c.className = "track-chip" + (sel === id ? " on" : "");
+      c.textContent = "Spot " + shortName(id);
+      c.addEventListener("click", () => { trackSel.set(room.id, id); renderDevicesPanel(currentRoom()); });
+      tgt.appendChild(c);
+    }
+    li.appendChild(tgt);
+
+    // Brilho
+    const bRow = document.createElement("div");
+    bRow.className = "light-row";
+    const bLabel = document.createElement("div");
+    bLabel.className = "ctrl-label";
+    bLabel.textContent = "Brilho";
+    const bSlider = document.createElement("input");
+    bSlider.type = "range"; bSlider.min = "1"; bSlider.max = "100";
+    bSlider.value = lead.pct > 0 ? lead.pct : 50;
+    const bVal = document.createElement("span");
+    bVal.className = "ctrl-value";
+    bVal.textContent = `${bSlider.value}%`;
+    bSlider.addEventListener("input", () => { bVal.textContent = `${bSlider.value}%`; });
+    bSlider.addEventListener("change", () => {
+      trackBusy = false;
+      trackSend([{ ids: targets, service: "turn_on", data: { brightness_pct: Number(bSlider.value) } }]);
+    });
+    bRow.append(bLabel, bSlider, bVal);
+    li.appendChild(bRow);
+
+    // Cor: matiz + atalhos
+    const hRow = document.createElement("div");
+    hRow.className = "light-row";
+    const hLabel = document.createElement("div");
+    hLabel.className = "ctrl-label";
+    hLabel.textContent = "Cor";
+    const hSlider = document.createElement("input");
+    hSlider.type = "range"; hSlider.min = "0"; hSlider.max = "359";
+    hSlider.className = "track-hue" + (lead.white ? " is-white" : "");
+    hSlider.value = lead.hs ? Math.round(lead.hs[0]) : 30;
+    hSlider.title = "Arraste para escolher a cor";
+    hSlider.addEventListener("change", () => {
+      trackBusy = false;
+      const s = lead.hs && !lead.white ? Math.max(60, lead.hs[1]) : 100;
+      trackSend([{ ids: targets, service: "turn_on", data: { hs_color: [Number(hSlider.value), s] } }]);
+    });
+    hRow.append(hLabel, hSlider);
+    li.appendChild(hRow);
+
+    const sw = document.createElement("div");
+    sw.className = "track-swatches";
+    for (const p of TRACK_SWATCHES) {
+      const b = document.createElement("button");
+      b.type = "button";
+      const rgb = p.white ? TRACK_WHITE : hsToRgb(p.hs[0], p.hs[1]);
+      const active = p.white ? (lead.white && anyTargetOn)
+        : (!lead.white && lead.hs && Math.abs(lead.hs[0] - p.hs[0]) < 6 && Math.abs(lead.hs[1] - p.hs[1]) < 8);
+      b.className = "track-swatch" + (p.white ? " white" : "") + (active ? " on" : "");
+      b.style.setProperty("--c", rgbToHex(rgb[0], rgb[1], rgb[2]));
+      b.title = p.t;
+      b.addEventListener("click", () => trackSend([{ ids: targets, service: "turn_on",
+        data: p.white ? { white: true } : { hs_color: p.hs } }]));
+      sw.appendChild(b);
+    }
+    li.appendChild(sw);
+
+    // Cenas do trilho inteiro
+    const sc = document.createElement("div");
+    sc.className = "track-scenes";
+    for (const scene of TRACK_SCENES) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "track-chip scene";
+      const dots = scene.steps.slice(0, 3).map(st => {
+        const c = st.white ? TRACK_WHITE : hsToRgb(st.hs[0], st.hs[1]);
+        return `<i style="background:${rgbToHex(c[0], c[1], c[2])}"></i>`;
+      }).join("");
+      b.innerHTML = `<span class="scene-dots">${dots}</span>${escapeHtml(scene.t)}`;
+      b.addEventListener("click", () => {
+        const calls = spots.map((id, i) => {
+          const st = scene.steps[i % scene.steps.length];
+          return { ids: [id], service: "turn_on",
+            data: st.white ? { white: true, brightness_pct: st.pct } : { hs_color: st.hs, brightness_pct: st.pct } };
+        });
+        trackSel.set(room.id, "");
+        trackSend(calls);
+      });
+      sc.appendChild(b);
+    }
+    li.appendChild(sc);
 
     return li;
   }
