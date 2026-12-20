@@ -548,15 +548,10 @@
   .rc-scenes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
   .rc-scene { height: 44px; padding: 0 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
   .rc-scene i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-  .rc-rooms { display: flex; flex-wrap: nowrap; overflow: hidden; gap: 2px; padding: 3px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+  .rc-rooms { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; gap: 2px; padding: 3px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
   .rc-rooms button { flex: 1 0 auto; height: 32px; padding: 0 8px; border: none; border-radius: 11px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
   .rc-rooms button.active { background: var(--ink); color: var(--bg); }
-  /* Cômodos que não cabem na linha vão para o "Mais" (select nativo por baixo) */
-  .rc-more { position: relative; flex: 0 0 auto; height: 32px; padding: 0 10px; border-radius: 11px; display: flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; }
-  .rc-more[hidden] { display: none; }
-  .rc-more.active { background: var(--ink); color: var(--bg); }
-  .rc-more .ic { width: 12px; height: 12px; transform: rotate(90deg); }
-  .rc-more select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+  .rc-rooms::-webkit-scrollbar { display: none; }
   .rc-hint { font-size: 12px; color: var(--muted); margin-bottom: -6px; }
   .rc-grid { position: relative; user-select: none; -webkit-user-select: none; }
   .rc-grid.editing { touch-action: none; }
@@ -10067,7 +10062,7 @@
       h += `<div class="rc-rooms" role="tablist">` +
         [{ id: "", name: "Todos" }, ...rooms].map(r =>
           `<button type="button" role="tab" aria-selected="${rcRoom === r.id}" class="${rcRoom === r.id ? "active" : ""}" data-act="room" data-room="${esc(r.id)}">${esc(r.name || "Sem nome")}</button>`).join("") +
-        `<span class="rc-more" hidden><span class="rc-more-t">Mais</span>${svgIcon("chevron-right", 12)}<select aria-label="Mais cômodos"></select></span></div>`;
+        `</div>`;
     }
 
     const xBtn = key => rcEdit ? `<button type="button" class="rc-x" data-act="hide" data-key="${esc(key)}" aria-label="Tirar do Controle" title="Tirar do Controle">−</button>` : "";
@@ -10120,47 +10115,27 @@
         ? out.map(x => `<button type="button" data-act="show" data-key="${esc(x.key)}"><span style="color:var(--ink);font-size:13px">${esc(x.name)} <span>· ${esc(x.room.name || "")}</span></span><em>+</em></button>`).join("")
         : `<span class="rc-hint" style="margin:0">Tudo já está no Controle.</span>`) + `</div>`;
     }
+    // A barra de cômodos rola de lado (sem barra visível); mantém a posição entre redesenhos.
+    const oldBar = rcShell.querySelector(".rc-rooms");
+    const keepScroll = oldBar ? oldBar.scrollLeft : null;
     rcShell.innerHTML = h;
-    rcFitRooms();
+    const bar = rcShell.querySelector(".rc-rooms");
+    if (bar && keepScroll != null) bar.scrollLeft = keepScroll;
   }
-
-  // Mantém os cômodos numa linha só: o que não cabe vai para o "Mais".
-  function rcFitRooms() {
-    const bar = rcShell && rcShell.querySelector(".rc-rooms");
-    if (!bar) return;
-    const btns = [...bar.querySelectorAll("button[data-room]")];
-    const more = bar.querySelector(".rc-more"), sel = more.querySelector("select"), label = more.querySelector(".rc-more-t");
-    btns.forEach(b => { b.hidden = false; });
-    more.hidden = true;
-    more.classList.remove("active");
-    if (bar.scrollWidth <= bar.clientWidth + 1) return;
-    more.hidden = false;
-    const overflow = () => bar.scrollWidth > bar.clientWidth + 1;
-    for (let pass = 0; pass < 2; pass++) {
-      for (let i = btns.length - 1; i >= 1 && overflow(); i--) btns[i].hidden = true;
-      const active = btns.find(b => b.hidden && b.dataset.room === rcRoom);
-      label.textContent = active ? active.textContent : "Mais";
-      more.classList.toggle("active", !!active);
-    }
-    const hiddenBtns = btns.filter(b => b.hidden);
-    sel.innerHTML = `<option value="" disabled>Mais cômodos</option>` +
-      hiddenBtns.map(b => `<option value="${escapeHtml(b.dataset.room)}">${escapeHtml(b.textContent)}</option>`).join("");
-    sel.value = hiddenBtns.some(b => b.dataset.room === rcRoom) ? rcRoom : "";
-  }
-  window.addEventListener("resize", () => { if (currentView === "remote") rcFitRooms(); });
 
   if (rcShell) {
-    rcShell.addEventListener("change", (ev) => {
-      if (!ev.target.matches(".rc-more select")) return;
-      rcRoom = ev.target.value || "";
-      renderRemote();
-    });
     rcShell.addEventListener("click", (ev) => {
       const b = ev.target.closest("[data-act]");
       if (!b || !rcShell.contains(b) || b.disabled) return;
       const act = b.dataset.act, id = b.dataset.id, key = b.dataset.key;
       if (act === "edit") { rcEdit = !rcEdit; renderRemote(); return; }
-      if (act === "room") { rcRoom = b.dataset.room || ""; renderRemote(); return; }
+      if (act === "room") {
+        rcRoom = b.dataset.room || "";
+        renderRemote();
+        const cur = rcShell.querySelector(".rc-rooms button.active");
+        if (cur) cur.scrollIntoView({ block: "nearest", inline: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        return;
+      }
       if (act === "hide" || act === "show") {
         const c = rcConf();
         c.hidden = c.hidden.filter(k => k !== key);
