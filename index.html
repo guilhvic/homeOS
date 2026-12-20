@@ -529,6 +529,71 @@
   #app-shell:not(.view-server) #server-view { display: none; }
   #app-shell.view-server .map-only { display: none; }
 
+  /* Controle (aba "remote"): atalhos dos dispositivos, tela inicial do app */
+  #app-shell.view-remote { grid-template-columns: 1fr; grid-template-areas: "top" "remote"; }
+  #app-shell.view-remote #map-wrap,
+  #app-shell.view-remote aside { display: none; }
+  #app-shell:not(.view-remote) #remote-view { display: none; }
+  #app-shell.view-remote .map-only { display: none; }
+  #remote-view { grid-area: remote; overflow-y: auto; background: var(--bg); padding: 16px 16px 64px; }
+  .rc-shell { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .rc-head { display: flex; align-items: center; gap: 10px; }
+  .rc-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rc-title h2 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+  .rc-sum { font-size: 13px; color: var(--muted); }
+  .rc-sum.on { color: var(--accent); }
+  .rc-round { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); display: grid; place-items: center; padding: 0; cursor: pointer; flex: none; }
+  .rc-edit { height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; cursor: pointer; flex: none; }
+  .rc-edit.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .rc-scenes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .rc-scene { height: 44px; padding: 0 4px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+  .rc-scene i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  .rc-rooms { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+  .rc-rooms button { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 8px; border: none; border-radius: 11px; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .rc-rooms button.active { background: var(--ink); color: var(--bg); }
+  .rc-hint { font-size: 12px; color: var(--muted); margin-bottom: -6px; }
+  .rc-grid { position: relative; user-select: none; -webkit-user-select: none; }
+  .rc-grid.editing { touch-action: none; }
+  .rc-tile { position: absolute; width: calc((100% - 16px) / 3); border-radius: 14px; transition: left .22s ease, top .22s ease, transform .15s ease, box-shadow .15s ease; }
+  .rc-grid.editing .rc-tile { cursor: grab; }
+  .rc-tile.dragging { transition: none; transform: scale(1.06); z-index: 3; box-shadow: 0 12px 28px rgba(0,0,0,.4); cursor: grabbing; }
+  .rc-t { width: 100%; height: 64px; box-sizing: border-box; padding: 8px 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); text-align: left; display: flex; flex-direction: column; justify-content: space-between; font: inherit; cursor: pointer; }
+  .rc-grid.editing .rc-t { cursor: inherit; }
+  .rc-tile.on .rc-t { background: color-mix(in srgb, var(--accent) 13%, var(--paper)); border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+  .rc-tile.offline { opacity: .5; }
+  .rc-t-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+  .rc-ic { width: 24px; height: 24px; border-radius: 50%; background: var(--line); color: var(--muted); display: grid; place-items: center; flex: none; }
+  .rc-ic .ic { width: 13px; height: 13px; }
+  .rc-tile.on .rc-ic { background: var(--accent); color: #fff; }
+  .rc-st { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .rc-tile.on .rc-st { color: var(--accent); }
+  .rc-nm { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-x { position: absolute; top: -6px; right: -6px; z-index: 4; width: 24px; height: 24px; padding: 0; border-radius: 50%; border: 2px solid var(--bg); background: #d9534f; color: #fff; font-size: 16px; font-weight: 700; line-height: 1; cursor: pointer; }
+  .rc-card { position: relative; padding: 12px 14px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; }
+  .rc-card.offline { opacity: .55; }
+  .rc-row { display: flex; align-items: center; gap: 10px; }
+  .rc-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .rc-name b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rc-name span { font-size: 11px; color: var(--muted); }
+  .rc-pw { width: 40px; height: 40px; padding: 0; border-radius: 50%; border: none; background: var(--line); color: var(--muted); display: grid; place-items: center; cursor: pointer; flex: none; }
+  .rc-pw.on { background: var(--accent); color: #fff; }
+  .rc-pw:disabled { cursor: default; }
+  .rc-spot { width: 32px; height: 40px; padding: 0; border: none; background: transparent; display: grid; place-items: center; cursor: pointer; flex: none; }
+  .rc-spot i { width: 18px; height: 22px; border-radius: 4px 4px 9px 9px; background: var(--line); }
+  .rc-chips { display: flex; gap: 6px; }
+  .rc-chips button { flex: 1; height: 32px; border-radius: 16px; border: 1px solid var(--line); background: transparent; color: var(--ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+  .rc-vol { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 20px; background: var(--bg); flex: none; }
+  .rc-vol button { width: 36px; height: 36px; padding: 0; border-radius: 50%; border: none; background: transparent; color: var(--ink); font-size: 18px; cursor: pointer; }
+  .rc-vol span { min-width: 28px; text-align: center; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rc-vol.dim { opacity: .4; pointer-events: none; }
+  .rc-add { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; border: 1px dashed var(--line); }
+  .rc-add > b { font-size: 13px; }
+  .rc-add button { height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); display: flex; align-items: center; justify-content: space-between; font-size: 13px; cursor: pointer; }
+  .rc-add button span { color: var(--muted); font-size: 11px; }
+  .rc-add button em { font-style: normal; color: var(--accent); font-size: 18px; font-weight: 700; }
+  .rc-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 32px 12px; line-height: 1.5; }
+  @media (prefers-reduced-motion: reduce) { .rc-tile { transition: none; } }
+
   /* Daily (tarefas diárias) view replaces map+aside */
   #app-shell.view-daily {
     grid-template-columns: 1fr;
@@ -2790,7 +2855,7 @@
     /* Shell na VISÃO DA CASA (mapa): só header + mapa; nav vira barra inferior.
        Escopado para não pisar nas áreas das outras views (grocery/profile/etc),
        que já definem seu próprio layout de coluna única. */
-    #app-shell:not(.view-home):not(.view-grocery):not(.view-profile):not(.view-routines):not(.view-server):not(.view-daily) {
+    #app-shell:not(.view-home):not(.view-grocery):not(.view-profile):not(.view-routines):not(.view-server):not(.view-daily):not(.view-remote) {
       grid-template-columns: 1fr;
       grid-template-rows: auto 1fr;
       grid-template-areas: "top" "map";
@@ -2801,10 +2866,11 @@
     #app-shell.view-profile,
     #app-shell.view-routines,
     #app-shell.view-server,
-    #app-shell.view-daily {
+    #app-shell.view-daily,
+    #app-shell.view-remote {
       grid-template-rows: auto 1fr;
     }
-    #home-view, #server-view, #daily-view { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+    #home-view, #server-view, #daily-view, #remote-view { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 
     /* Header compacto; quebra em 2 linhas em vez de rolar na horizontal */
     header {
@@ -2957,6 +3023,7 @@
   <header>
     <h1 id="home-logo" role="button" tabindex="0" title="Ir para a casa (início)">homeOS</h1>
     <div class="view-tabs" role="tablist">
+      <button class="view-tab" data-view="remote" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><circle cx="17.5" cy="17.5" r="3.5"/></svg><span>Controle</span></button>
       <button class="view-tab" data-view="map" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg><span>Casa</span></button>
       <button class="view-tab" data-view="grocery" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.4 12h11l1.9-8H6"/></svg><span>Mercado</span></button>
       <button class="view-tab" data-view="daily" type="button"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Tarefas</span></button>
@@ -3119,6 +3186,11 @@
         <button id="grocery-clear-bought" class="ghost" type="button" hidden>Limpar comprados</button>
       </div>
     </div>
+  </main>
+
+  <!-- ============================ CONTROLE (REMOTE) VIEW ============================ -->
+  <main id="remote-view">
+    <div class="rc-shell" id="rc-shell"></div>
   </main>
 
   <!-- ============================ DAILY (TAREFAS DIÁRIAS) VIEW ============================ -->
@@ -3962,7 +4034,7 @@
   }
 
   function emptyState() {
-    return { rooms: [], selectedId: null, seq: 1, history: [], routines: [], groceries: [], groceryHistory: {}, dailyTasks: [], homeLayout: { order: [], hidden: [] }, dashUrl: "", walletUrl: "", energyTariff: 0, view: { tx: 0, ty: 0, scale: 1 } };
+    return { rooms: [], selectedId: null, seq: 1, history: [], routines: [], groceries: [], groceryHistory: {}, dailyTasks: [], homeLayout: { order: [], hidden: [] }, remote: { order: [], hidden: [] }, dashUrl: "", walletUrl: "", energyTariff: 0, view: { tx: 0, ty: 0, scale: 1 } };
   }
   function normalizeState(s) {
     if (!s || typeof s !== "object") return emptyState();
@@ -3988,6 +4060,10 @@
       groceryHistory: (s.groceryHistory && typeof s.groceryHistory === "object" && !Array.isArray(s.groceryHistory)) ? s.groceryHistory : {},
       homeLayout: (s.homeLayout && typeof s.homeLayout === "object" && !Array.isArray(s.homeLayout))
         ? { order: Array.isArray(s.homeLayout.order) ? s.homeLayout.order : [], hidden: Array.isArray(s.homeLayout.hidden) ? s.homeLayout.hidden : [] }
+        : { order: [], hidden: [] },
+      remote: (s.remote && typeof s.remote === "object" && !Array.isArray(s.remote))
+        ? { order: Array.isArray(s.remote.order) ? s.remote.order.filter(k => typeof k === "string") : [],
+            hidden: Array.isArray(s.remote.hidden) ? s.remote.hidden.filter(k => typeof k === "string") : [] }
         : { order: [], hidden: [] },
       dashUrl: typeof s.dashUrl === "string" ? s.dashUrl : "",
       walletUrl: typeof s.walletUrl === "string" ? s.walletUrl : "",
@@ -4201,6 +4277,7 @@
       for (const e of (r.data.entities || [])) haEntities.set(e.entity_id, e);
       // re-render the affected bits without disturbing inputs/scroll
       renderDevicesPanel(currentRoom());
+      if (currentView === "remote") renderRemote();
       renderRoomPins();
       applyRoomLiveStates();
       renderEnergyPill();
@@ -4370,6 +4447,7 @@
     const r = await api("GET", "/ha/status");
     haConfigured = !!(r.ok && r.data && r.data.configured);
     haEnabled = haConfigured;
+    rcHaKnown = true;
     const powerBtn = document.getElementById("power-off-all");
     if (powerBtn) powerBtn.hidden = !haEnabled;
     updateHaBanner();
@@ -4385,6 +4463,7 @@
     }
     renderWeatherPill();
     renderEnergyPill();
+    if (currentView === "remote") renderRemote();
   }
 
   // ===== Clima (entidade weather.* do HA) =====
@@ -9794,10 +9873,369 @@
     window.addEventListener("touchend", () => { sw = null; }, { passive: true });
   }
 
+  // ===== Controle (aba "remote"): atalhos dos dispositivos, tela inicial do app =====
+  // Config em state.remote = { order: [chaves], hidden: [chaves] }. Chave = entity_id,
+  // ou "track:<roomId>" para o trilho de spots do cômodo. Cenas fixas por enquanto.
+  const RC_TILE = new Set(["light", "switch", "fan", "cover"]);
+  const RC_CARD = new Set(["media_player", "climate"]);
+  const RC_TILE_ICON = { light: "bulb", switch: "plug", fan: "fan", cover: "window" };
+  const RC_HVAC_PT = { off: "desligado", cool: "frio", heat: "quente", auto: "automático", heat_cool: "automático", dry: "seco", fan_only: "ventilar" };
+  const RC_ROW = 72; // altura do card (64) + espaço (8)
+  const rcShell = document.getElementById("rc-shell");
+  let rcEdit = false;
+  let rcRoom = "";
+  let rcDrag = null;
+  let rcSuppressClick = false;
+  let rcHaKnown = false;
+
+  function rcConf() {
+    if (!state.remote || typeof state.remote !== "object") state.remote = {};
+    if (!Array.isArray(state.remote.order)) state.remote.order = [];
+    if (!Array.isArray(state.remote.hidden)) state.remote.hidden = [];
+    return state.remote;
+  }
+  function rcOffline(id) {
+    const e = haEntities.get(id);
+    return !e || e.state === "unavailable" || e.state === "unknown";
+  }
+  function rcIsOn(id) {
+    const e = haEntities.get(id);
+    if (!e || rcOffline(id)) return false;
+    const dom = entityDomain(id);
+    if (dom === "cover") return e.state === "open" || e.state === "opening";
+    if (dom === "media_player") return !["off", "standby"].includes(e.state);
+    if (dom === "climate") return e.state !== "off";
+    return e.state === "on";
+  }
+  // Tudo que está vinculado a algum cômodo e dá para comandar.
+  function rcItems() {
+    const seen = new Set(), tiles = [], cards = [];
+    for (const room of state.rooms) {
+      const ids = (room.devices || []).map(devId).filter(Boolean);
+      const spots = ids.filter(isTrackSpot);
+      const hasTrack = spots.length >= 2;
+      if (hasTrack) cards.push({ key: "track:" + room.id, kind: "track", room, spots: trackOrder(room, spots), name: "Trilho de spots" });
+      for (const id of ids) {
+        if (seen.has(id) || (hasTrack && spots.includes(id))) continue;
+        const dom = entityDomain(id);
+        const name = entityDisplay(id).name;
+        if (RC_TILE.has(dom)) tiles.push({ key: id, id, dom, room, name });
+        else if (RC_CARD.has(dom)) cards.push({ key: id, id, dom, kind: dom, room, name });
+        else continue;
+        seen.add(id);
+      }
+    }
+    return { tiles, cards };
+  }
+  function rcSorted(list) {
+    const order = rcConf().order;
+    const pos = k => { const i = order.indexOf(k); return i < 0 ? 1e6 : i; };
+    return list.map((x, i) => [x, i]).sort((a, b) => (pos(a[0].key) - pos(b[0].key)) || (a[1] - b[1])).map(a => a[0]);
+  }
+
+  // Manda os comandos ao HA, atualizando a tela na hora (o HA demora a refletir).
+  async function rcSend(calls, okMsg) {
+    calls = calls.filter(c => c.ids.length);
+    if (!calls.length) { showToast("Nada para comandar agora", "info"); return; }
+    for (const c of calls) for (const id of c.ids) {
+      const e = haEntities.get(id);
+      if (!e) continue;
+      const a = e.attributes, d = c.data || {};
+      if (c.service === "turn_off") e.state = "off";
+      else if (c.service === "turn_on" && c.domain !== "climate") e.state = c.domain === "cover" ? "open" : "on";
+      else if (c.service === "toggle") e.state = rcIsOn(id) ? (c.domain === "cover" ? "closed" : "off") : (c.domain === "cover" ? "open" : "on");
+      if (d.brightness_pct != null) a.brightness = Math.round(d.brightness_pct * 2.55);
+      if (d.white) { a.color_mode = "white"; a.hs_color = null; }
+      if (d.hs_color) { a.color_mode = "hs"; a.hs_color = d.hs_color; }
+      if (c.service === "set_temperature") a.temperature = d.temperature;
+    }
+    renderRemote();
+    const rs = await Promise.all(calls.map(c =>
+      api("POST", `/ha/services/${c.domain}/${c.service}`, { entity_id: c.ids.length === 1 ? c.ids[0] : c.ids, ...(c.data || {}) })));
+    const bad = rs.find(r => !r.ok);
+    if (bad) showToast((bad.data && bad.data.error) || "Erro ao comandar o Home Assistant", "error");
+    else if (okMsg) showToast(okMsg, "success");
+    setTimeout(haPoll, 1200);
+  }
+
+  function rcAllOffCalls(items) {
+    const ids = items.tiles.filter(t => !rcOffline(t.id) && rcIsOn(t.id)).map(t => t);
+    const calls = [];
+    for (const dom of RC_TILE) calls.push({ domain: dom, service: dom === "cover" ? "close_cover" : "turn_off", ids: ids.filter(t => t.dom === dom).map(t => t.id) });
+    calls.push({ domain: "light", service: "turn_off", ids: items.cards.filter(c => c.kind === "track").flatMap(c => c.spots).filter(id => spotState(id).on) });
+    calls.push({ domain: "media_player", service: "turn_off", ids: items.cards.filter(c => c.kind === "media_player" && rcIsOn(c.id)).map(c => c.id) });
+    return calls;
+  }
+  // Cenas fixas, montadas a partir dos cômodos (por nome) e do que está no Controle.
+  function rcScenes(items) {
+    const lights = items.tiles.filter(t => (t.dom === "light" || t.dom === "switch") && !rcOffline(t.id));
+    const inRoom = (list, re) => list.filter(t => re.test(normalize(t.room.name)));
+    const on = (list, pct) => list.map(t => ({ domain: t.dom, service: "turn_on", ids: [t.id], data: t.dom === "light" && pct ? { brightness_pct: pct } : {} }));
+    const off = (list) => ["light", "switch"].map(dom => ({ domain: dom, service: "turn_off", ids: list.filter(t => t.dom === dom).map(t => t.id) }));
+    const tracks = items.cards.filter(c => c.kind === "track");
+    const spots = tracks.flatMap(c => c.spots).filter(id => !rcOffline(id));
+    const tvs = items.cards.filter(c => c.kind === "media_player" && !rcOffline(c.id));
+    const sala = inRoom(lights, /\bsala\b/);
+    return [
+      { name: "Chegar", tint: "#f2c46d", msg: "Cena Chegar",
+        calls: () => on(inRoom(lights, /\b(sala|cozinha)\b/)) },
+      { name: "Cinema", tint: "#8ea6ff", msg: "Cena Cinema",
+        calls: () => [...off(lights.filter(t => !sala.includes(t))), ...on(sala, 25),
+          { domain: "light", service: "turn_off", ids: spots },
+          { domain: "media_player", service: "turn_on", ids: tvs.filter(c => /\bsala\b/.test(normalize(c.room.name))).map(c => c.id) }] },
+      { name: "Trabalho", tint: "#e07a47", msg: "Cena Trabalho",
+        calls: () => [...on(inRoom(lights, /\bescritorio\b/), 100),
+          { domain: "light", service: "turn_on", ids: spots, data: { white: true, brightness_pct: 100 } }] },
+      { name: "Dormir", tint: "#b9a7ff", msg: "Boa noite",
+        calls: () => rcAllOffCalls(items) },
+    ];
+  }
+
+  function rcTileStatus(t) {
+    if (rcOffline(t.id)) return "offline";
+    const on = rcIsOn(t.id), a = haEntities.get(t.id).attributes || {};
+    if (t.dom === "light") return on ? (a.brightness != null ? Math.max(1, Math.round(a.brightness * 100 / 255)) + "%" : "acesa") : "apagada";
+    if (t.dom === "cover") return on ? "aberta" : "fechada";
+    if (t.dom === "fan") return on ? "ligado" : "desligado";
+    return on ? "ligada" : "desligada";
+  }
+  function rcSlotPos(i) {
+    const col = i % 3, row = Math.floor(i / 3);
+    return { left: `calc(${col} * ((100% - 16px) / 3 + 8px))`, top: row * RC_ROW + "px" };
+  }
+  function rcPlace(grid, order, skipKey) {
+    for (const el of grid.children) {
+      const k = el.dataset.key;
+      if (!k || k === skipKey) continue;
+      const p = rcSlotPos(order.indexOf(k));
+      el.style.left = p.left; el.style.top = p.top;
+    }
+  }
+
+  function renderRemote() {
+    if (!rcShell || currentView !== "remote" || rcDrag) return;
+    const esc = escapeHtml;
+    if (!haEnabled || !haEntities.size) {
+      const msg = (rcHaKnown && !haEnabled)
+        ? "Conecte o Home Assistant em Configurações para usar o Controle."
+        : "Carregando dispositivos…";
+      rcShell.innerHTML = `<div class="rc-head"><div class="rc-title"><h2>Controle</h2></div></div><div class="rc-empty">${msg}</div>`;
+      return;
+    }
+    const conf = rcConf();
+    const hidden = new Set(conf.hidden);
+    const items = rcItems();
+    const allTiles = rcSorted(items.tiles), allCards = rcSorted(items.cards);
+    const shown = allTiles.concat(allCards).filter(x => !hidden.has(x.key));
+    const rooms = state.rooms.filter(r => shown.some(x => x.room.id === r.id));
+    if (rcRoom && !rooms.some(r => r.id === rcRoom)) rcRoom = "";
+    const inRoom = x => !rcRoom || x.room.id === rcRoom;
+    const tiles = allTiles.filter(t => !hidden.has(t.key) && inRoom(t));
+    const cards = allCards.filter(c => !hidden.has(c.key) && inRoom(c));
+
+    // Resumo: luzes/tomadas acesas (spots contam um a um) e aparelhos ligados.
+    const lit = items.tiles.filter(t => (t.dom === "light" || t.dom === "switch") && rcIsOn(t.id)).length
+      + items.cards.filter(c => c.kind === "track").reduce((n, c) => n + c.spots.filter(id => spotState(id).on).length, 0);
+    const tvOn = items.cards.filter(c => c.kind === "media_player" && rcIsOn(c.id)).length;
+    const parts = [];
+    if (lit) parts.push(lit + (lit === 1 ? " luz acesa" : " luzes acesas"));
+    if (tvOn) parts.push(tvOn === 1 ? "TV ligada" : tvOn + " TVs ligadas");
+    const summary = parts.length ? parts.join(" · ") : "Tudo apagado";
+
+    let h = `<div class="rc-head"><div class="rc-title"><h2>Controle</h2><span class="rc-sum${parts.length ? " on" : ""}">${summary}</span></div>
+      <button type="button" class="rc-round" data-act="alloff" aria-label="Apagar tudo" title="Apagar tudo">${svgIcon("power", 18)}</button>
+      <button type="button" class="rc-edit${rcEdit ? " on" : ""}" data-act="edit" aria-label="${rcEdit ? "Concluir edição" : "Editar controle"}">${svgIcon(rcEdit ? "check" : "pencil", 15)}${rcEdit ? "Pronto" : "Editar"}</button></div>`;
+
+    if (!shown.length && !rcEdit) {
+      h += `<div class="rc-empty">${items.tiles.length + items.cards.length
+        ? "Tudo foi tirado do Controle. Toque em Editar para trazer de volta."
+        : "Nenhum dispositivo vinculado ainda. Vincule luzes e aparelhos aos cômodos na aba Casa."}</div>`;
+      rcShell.innerHTML = h;
+      return;
+    }
+
+    h += `<div class="rc-scenes">${rcScenes(items).map((s, i) =>
+      `<button type="button" class="rc-scene" data-act="scene" data-i="${i}"><i style="background:${s.tint}"></i>${esc(s.name)}</button>`).join("")}</div>`;
+
+    if (rooms.length >= 2) {
+      h += `<div class="rc-rooms" role="tablist">` +
+        [{ id: "", name: "Todos" }, ...rooms].map(r =>
+          `<button type="button" role="tab" aria-selected="${rcRoom === r.id}" class="${rcRoom === r.id ? "active" : ""}" data-act="room" data-room="${esc(r.id)}">${esc(r.name || "Sem nome")}</button>`).join("") +
+        `</div>`;
+    }
+
+    const xBtn = key => rcEdit ? `<button type="button" class="rc-x" data-act="hide" data-key="${esc(key)}" aria-label="Tirar do Controle" title="Tirar do Controle">−</button>` : "";
+
+    if (tiles.length) {
+      if (rcEdit) h += `<span class="rc-hint">Segure e arraste para mudar a ordem.</span>`;
+      const rows = Math.ceil(tiles.length / 3);
+      h += `<div class="rc-grid${rcEdit ? " editing" : ""}" style="height:${rows * RC_ROW - 8}px">` + tiles.map((t, i) => {
+        const p = rcSlotPos(i), off = rcOffline(t.id), on = rcIsOn(t.id);
+        return `<div class="rc-tile${on ? " on" : ""}${off ? " offline" : ""}" data-key="${esc(t.key)}" style="left:${p.left};top:${p.top}">
+          <button type="button" class="rc-t" data-act="toggle" data-id="${esc(t.id)}" aria-pressed="${on}" title="${esc(t.name)} · ${esc(t.room.name || "")}">
+            <span class="rc-t-top"><span class="rc-ic">${svgIcon(RC_TILE_ICON[t.dom] || "bulb", 13)}</span><span class="rc-st">${rcTileStatus(t)}</span></span>
+            <span class="rc-nm">${esc(t.name)}</span>
+          </button>${xBtn(t.key)}</div>`;
+      }).join("") + `</div>`;
+    }
+
+    for (const c of cards) {
+      const roomName = esc(c.room.name || "");
+      if (c.kind === "track") {
+        const st = c.spots.map(spotState);
+        const n = st.filter(s => s.on).length;
+        const heads = c.spots.map((id, i) => {
+          const s = st[i], nm = esc(entityDisplay(id).name);
+          const look = s.on ? `background:rgb(${s.rgb.join(",")});box-shadow:0 6px 14px rgba(${s.rgb.join(",")},.55)` : "";
+          return `<button type="button" class="rc-spot" data-act="spot" data-id="${esc(id)}" aria-label="${nm}" title="${nm}"><i style="${look}"></i></button>`;
+        }).join("");
+        h += `<div class="rc-card"><div class="rc-row"><span class="rc-name"><b>${esc(c.name)}</b><span>${roomName} · ${n ? `${n} de ${c.spots.length} acesos` : "apagados"}</span></span>${heads}
+          <button type="button" class="rc-pw${n ? " on" : ""}" data-act="spots" data-key="${esc(c.key)}" aria-label="Ligar ou desligar os spots">${svgIcon("power", 16)}</button></div>
+          <div class="rc-chips">${["Foco", "Pôr do sol", "Neon"].map(t => `<button type="button" data-act="spotscene" data-key="${esc(c.key)}" data-scene="${esc(t)}">${esc(t)}</button>`).join("")}</div>${xBtn(c.key)}</div>`;
+      } else if (c.kind === "media_player") {
+        const off = rcOffline(c.id), on = rcIsOn(c.id), a = (haEntities.get(c.id) || {}).attributes || {};
+        const vol = a.volume_level != null ? Math.round(a.volume_level * 100) : null;
+        h += `<div class="rc-card${off ? " offline" : ""}"><div class="rc-row"><span class="rc-name"><b>${esc(c.name)}</b><span>${roomName} · ${off ? "indisponível" : on ? "ligada" : "desligada"}</span></span>
+          <span class="rc-vol${on ? "" : " dim"}"><button type="button" data-act="vol" data-dir="down" data-id="${esc(c.id)}" aria-label="Diminuir volume">−</button><span>${vol != null ? vol : "vol"}</span><button type="button" data-act="vol" data-dir="up" data-id="${esc(c.id)}" aria-label="Aumentar volume">+</button></span>
+          <button type="button" class="rc-pw${on ? " on" : ""}" data-act="power" data-id="${esc(c.id)}" aria-label="Ligar ou desligar" ${off ? "disabled" : ""}>${svgIcon("power", 16)}</button></div>${xBtn(c.key)}</div>`;
+      } else if (c.kind === "climate") {
+        const off = rcOffline(c.id), on = rcIsOn(c.id), e = haEntities.get(c.id), a = (e || {}).attributes || {};
+        const cur = a.current_temperature != null ? ` · ${a.current_temperature}° agora` : "";
+        const sub = off ? "indisponível" : (RC_HVAC_PT[e.state] || e.state) + cur;
+        h += `<div class="rc-card${off ? " offline" : ""}"><div class="rc-row"><span class="rc-name"><b>${esc(c.name)}</b><span>${roomName} · ${esc(sub)}</span></span>
+          <span class="rc-vol${on ? "" : " dim"}"><button type="button" data-act="temp" data-dir="-1" data-id="${esc(c.id)}" aria-label="Diminuir temperatura">−</button><span>${a.temperature != null ? a.temperature + "°" : "--°"}</span><button type="button" data-act="temp" data-dir="1" data-id="${esc(c.id)}" aria-label="Aumentar temperatura">+</button></span>
+          <button type="button" class="rc-pw${on ? " on" : ""}" data-act="power" data-id="${esc(c.id)}" aria-label="Ligar ou desligar" ${off ? "disabled" : ""}>${svgIcon("power", 16)}</button></div>${xBtn(c.key)}</div>`;
+      }
+    }
+
+    if (rcEdit) {
+      const out = allTiles.concat(allCards).filter(x => hidden.has(x.key));
+      h += `<div class="rc-add"><b>Adicionar ao Controle</b>` + (out.length
+        ? out.map(x => `<button type="button" data-act="show" data-key="${esc(x.key)}"><span style="color:var(--ink);font-size:13px">${esc(x.name)} <span>· ${esc(x.room.name || "")}</span></span><em>+</em></button>`).join("")
+        : `<span class="rc-hint" style="margin:0">Tudo já está no Controle.</span>`) + `</div>`;
+    }
+    rcShell.innerHTML = h;
+  }
+
+  if (rcShell) {
+    rcShell.addEventListener("click", (ev) => {
+      const b = ev.target.closest("[data-act]");
+      if (!b || !rcShell.contains(b) || b.disabled) return;
+      const act = b.dataset.act, id = b.dataset.id, key = b.dataset.key;
+      if (act === "edit") { rcEdit = !rcEdit; renderRemote(); return; }
+      if (act === "room") { rcRoom = b.dataset.room || ""; renderRemote(); return; }
+      if (act === "hide" || act === "show") {
+        const c = rcConf();
+        c.hidden = c.hidden.filter(k => k !== key);
+        if (act === "hide") c.hidden.push(key);
+        scheduleSave();
+        renderRemote();
+        return;
+      }
+      if (rcSuppressClick || (rcEdit && act === "toggle")) return;
+      const items = rcItems();
+      if (act === "toggle") {
+        if (rcOffline(id)) { showToast("Esse dispositivo está offline no Home Assistant", "info"); return; }
+        rcSend([{ domain: entityDomain(id), service: "toggle", ids: [id] }]);
+      } else if (act === "alloff") {
+        rcSend(rcAllOffCalls(items), "Tudo apagado");
+      } else if (act === "scene") {
+        const s = rcScenes(items)[+b.dataset.i];
+        if (s) rcSend(s.calls(), s.msg);
+      } else if (act === "spot") {
+        rcSend([{ domain: "light", service: spotState(id).on ? "turn_off" : "turn_on", ids: [id], data: {} }]);
+      } else if (act === "spots" || act === "spotscene") {
+        const card = items.cards.find(c => c.key === key);
+        if (!card) return;
+        if (act === "spots") {
+          const anyOn = card.spots.some(sid => spotState(sid).on);
+          rcSend([{ domain: "light", service: anyOn ? "turn_off" : "turn_on", ids: card.spots, data: {} }]);
+        } else {
+          const scene = TRACK_SCENES.find(t => t.t === b.dataset.scene);
+          if (!scene) return;
+          rcSend(card.spots.map((sid, i) => {
+            const st = scene.steps[i % scene.steps.length];
+            return { domain: "light", service: "turn_on", ids: [sid],
+              data: st.white ? { white: true, brightness_pct: st.pct } : { hs_color: st.hs, brightness_pct: st.pct } };
+          }));
+        }
+      } else if (act === "power") {
+        const dom = entityDomain(id);
+        rcSend([{ domain: dom, service: rcIsOn(id) ? "turn_off" : "turn_on", ids: [id] }]);
+      } else if (act === "vol") {
+        rcSend([{ domain: "media_player", service: b.dataset.dir === "up" ? "volume_up" : "volume_down", ids: [id] }]);
+      } else if (act === "temp") {
+        const a = (haEntities.get(id) || {}).attributes || {};
+        const step = a.target_temp_step || 1;
+        let t = (a.temperature != null ? a.temperature : 24) + step * (+b.dataset.dir);
+        if (a.min_temp != null) t = Math.max(a.min_temp, t);
+        if (a.max_temp != null) t = Math.min(a.max_temp, t);
+        rcSend([{ domain: "climate", service: "set_temperature", ids: [id], data: { temperature: t } }]);
+      }
+    });
+
+    // Arrastar para reordenar (modo Editar): o card segue o dedo e os outros deslizam.
+    rcShell.addEventListener("pointerdown", (ev) => {
+      if (!rcEdit || ev.button > 0) return;
+      const tile = ev.target.closest(".rc-tile");
+      if (!tile || ev.target.closest(".rc-x")) return;
+      const grid = tile.parentElement;
+      const box = grid.getBoundingClientRect(), r = tile.getBoundingClientRect();
+      rcDrag = { key: tile.dataset.key, el: tile, grid, pid: ev.pointerId, moved: false,
+        gx: ev.clientX - r.left, gy: ev.clientY - r.top,
+        order: [...grid.children].map(el => el.dataset.key).filter(Boolean) };
+      tile.classList.add("dragging");
+      tile.style.left = (r.left - box.left) + "px";
+      tile.style.top = (r.top - box.top) + "px";
+      try { grid.setPointerCapture(ev.pointerId); } catch {}
+      ev.preventDefault();
+    });
+    rcShell.addEventListener("pointermove", (ev) => {
+      const d = rcDrag;
+      if (!d || ev.pointerId !== d.pid) return;
+      const box = d.grid.getBoundingClientRect();
+      const x = ev.clientX - box.left - d.gx, y = ev.clientY - box.top - d.gy;
+      d.moved = true;
+      d.el.style.left = x + "px";
+      d.el.style.top = y + "px";
+      const w = (box.width - 16) / 3;
+      const col = Math.max(0, Math.min(2, Math.floor((x + w / 2) / (w + 8))));
+      const row = Math.max(0, Math.floor((y + RC_ROW / 2) / RC_ROW));
+      const idx = Math.min(d.order.length - 1, row * 3 + col);
+      const cur = d.order.indexOf(d.key);
+      if (idx !== cur) {
+        d.order.splice(cur, 1);
+        d.order.splice(idx, 0, d.key);
+        rcPlace(d.grid, d.order, d.key);
+      }
+    });
+    const rcDrop = (ev) => {
+      const d = rcDrag;
+      if (!d || ev.pointerId !== d.pid) return;
+      rcDrag = null;
+      d.el.classList.remove("dragging");
+      if (d.moved) {
+        rcSuppressClick = true;
+        setTimeout(() => { rcSuppressClick = false; }, 0);
+        // Grava: os cards visíveis trocam de lugar entre si; o resto mantém a posição.
+        const items = rcItems();
+        const full = rcSorted(items.tiles.concat(items.cards)).map(x => x.key);
+        const slots = full.map((k, i) => d.order.includes(k) ? i : -1).filter(i => i >= 0);
+        slots.forEach((slot, j) => { full[slot] = d.order[j]; });
+        rcConf().order = full;
+        scheduleSave();
+      }
+      renderRemote();
+    };
+    rcShell.addEventListener("pointerup", rcDrop);
+    rcShell.addEventListener("pointercancel", rcDrop);
+  }
+
   // ===== View switcher =====
   const VIEW_KEY = "homeOS/view";
-  let currentView = localStorage.getItem(VIEW_KEY) || "home";
-  const KNOWN_VIEWS = new Set(["home", "map", "grocery", "routines", "profile", "server", "daily"]);
+  // O app sempre abre no Controle (tela inicial); a última aba só vale dentro da sessão.
+  let currentView = "remote";
+  const KNOWN_VIEWS = new Set(["remote", "home", "map", "grocery", "routines", "profile", "server", "daily"]);
   function setView(v) {
     currentView = KNOWN_VIEWS.has(v) ? v : "home";
     localStorage.setItem(VIEW_KEY, currentView);
@@ -9810,6 +10248,7 @@
     appShell.classList.toggle("view-routines", currentView === "routines");
     appShell.classList.toggle("view-server", currentView === "server");
     appShell.classList.toggle("view-daily", currentView === "daily");
+    appShell.classList.toggle("view-remote", currentView === "remote");
     for (const btn of document.querySelectorAll(".view-tab")) {
       btn.classList.toggle("active", btn.dataset.view === currentView);
     }
@@ -9830,6 +10269,8 @@
       loadRoutineLastRuns();
     } else if (currentView === "daily") {
       renderDaily();
+    } else if (currentView === "remote") {
+      renderRemote();
     }
   }
   for (const btn of document.querySelectorAll(".view-tab")) {
@@ -9854,7 +10295,8 @@
   function cmdkBuild() {
     const items = [];
     const views = [
-      { v: "home", t: "Início", ic: "dashboard" },
+      { v: "remote", t: "Controle", ic: "bulb" },
+      { v: "home", t: "Resumo", ic: "dashboard" },
       { v: "map", t: "Casa (mapa)", ic: "home" },
       { v: "grocery", t: "Mercado", ic: "cart" },
       { v: "daily", t: "Tarefas diárias", ic: "check" },

@@ -1416,6 +1416,8 @@ app.get("/api/ha/states", authRequired, async (req, res) => {
           min_temp: e.attributes?.min_temp,
           max_temp: e.attributes?.max_temp,
           target_temp_step: e.attributes?.target_temp_step,
+          volume_level: e.attributes?.volume_level,
+          is_volume_muted: e.attributes?.is_volume_muted,
         },
         last_changed: e.last_changed,
       }));
