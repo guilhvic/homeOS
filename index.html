@@ -2499,6 +2499,20 @@
   }
   .track-spot .ts-label small { display: block; font-size: 10px; font-weight: 500; opacity: .8; }
   .track-spot.on .ts-label { color: rgba(255,255,255,.9); }
+  .track-spot .ts-move {
+    position: absolute; top: 62px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 6px;
+  }
+  .track-spot .ts-move span {
+    width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    background: rgba(255,255,255,.16); color: #fff; font-size: 18px; line-height: 1; font-weight: 600;
+    border: 1px solid rgba(255,255,255,.25); cursor: pointer;
+  }
+  .track-spot .ts-move span:hover { background: var(--accent); border-color: var(--accent); }
+  .track-spot .ts-move span.off { opacity: .2; pointer-events: none; }
+  .track-stage.editing .track-spot { cursor: default; }
+  .track-stage.editing .ts-beam { opacity: calc(var(--b) * .4); }
+  .track-hint { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: -4px; }
   .track-spot.sel .ts-head { outline-color: var(--accent); }
   .track-spot:focus-visible .ts-head { outline-color: var(--accent); }
 
@@ -4031,6 +4045,7 @@
   const haEntities = new Map(); // entity_id -> entity object
   const trackSel = new Map();   // trilho de spots: room.id -> entity_id selecionado ("" = todos)
   let trackBusy = false;        // trilho de spots: usuário arrastando um slider
+  const trackEdit = new Set();  // trilho de spots: room.id em modo "reordenar"
   let haEnabled = false;
   let haConfigured = false;
   let haOnline = false;
@@ -4807,8 +4822,7 @@
         else interactive.push(dev);
       }
       // 2+ spots coloridos no cômodo viram um card único de trilho.
-      const spots = interactive.map(devId).filter(isTrackSpot)
-        .sort((x, y) => entityDisplay(x).name.localeCompare(entityDisplay(y).name, "pt-BR", { numeric: true }));
+      const spots = trackOrder(room, interactive.map(devId).filter(isTrackSpot));
       if (spots.length >= 2) list.appendChild(buildTrackCard(spots, room));
       for (const dev of interactive) {
         const id = devId(dev);
@@ -5099,6 +5113,24 @@
     { t: "Noite",     steps: [{ hs: [25, 90], pct: 8 }] },
   ];
 
+  // Ordem física dos spots no trilho: a salva no cômodo (room.trackOrder);
+  // spots fora dela entram no fim, por nome.
+  function trackOrder(room, ids) {
+    const byName = ids.slice().sort((x, y) =>
+      entityDisplay(x).name.localeCompare(entityDisplay(y).name, "pt-BR", { numeric: true }));
+    const saved = (room.trackOrder || []).filter(id => ids.includes(id));
+    return saved.concat(byName.filter(id => !saved.includes(id)));
+  }
+  function moveTrackSpot(room, spots, id, dir) {
+    const order = spots.slice();
+    const i = order.indexOf(id), j = i + dir;
+    if (i < 0 || j < 0 || j >= order.length) return;
+    [order[i], order[j]] = [order[j], order[i]];
+    room.trackOrder = order;
+    scheduleSave();
+    renderDevicesPanel(currentRoom());
+  }
+
   function isTrackSpot(id) {
     if (entityDomain(id) !== "light") return false;
     const e = haEntities.get(id);
@@ -5147,9 +5179,12 @@
     const lead = spotState(targets.find(id => spotState(id).on) || targets[0]);
     const onCount = states.filter(s => s.on).length;
     const anyTargetOn = targets.some(id => spotState(id).on);
+    // Número que identifica a lâmpada (do nome), estável mesmo após reordenar.
+    const byName = spots.slice().sort((x, y) =>
+      entityDisplay(x).name.localeCompare(entityDisplay(y).name, "pt-BR", { numeric: true }));
     const shortName = id => {
       const n = entityDisplay(id).name.match(/(\d+)\s*$/);
-      return n ? n[1] : String(spots.indexOf(id) + 1);
+      return n ? n[1] : String(byName.indexOf(id) + 1);
     };
 
     const li = document.createElement("li");
@@ -5172,6 +5207,18 @@
       ev.stopPropagation();
       trackSend([{ ids: targets, service: anyTargetOn ? "turn_off" : "turn_on", data: {} }]);
     });
+    const editing = trackEdit.has(room.id);
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "dev-ctrl power track-edit" + (editing ? " on" : "");
+    editBtn.title = editing ? "Concluir ordem" : "Reordenar spots";
+    editBtn.innerHTML = svgIcon(editing ? "check" : "pencil", 14);
+    editBtn.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      if (editing) trackEdit.delete(room.id); else trackEdit.add(room.id);
+      renderDevicesPanel(currentRoom());
+    });
+    row1.appendChild(editBtn);
     row1.appendChild(power);
     li.appendChild(row1);
 
@@ -5193,13 +5240,39 @@
         `<span class="ts-label">${escapeHtml(shortName(id))}<small>${s.on ? s.pct + "%" : "off"}</small></span>`;
       b.addEventListener("click", (ev) => {
         ev.stopPropagation();
+        if (editing) return;
         trackSel.set(room.id, sel === id ? "" : id);
         renderDevicesPanel(currentRoom());
       });
+      if (editing) {
+        const mv = document.createElement("span");
+        mv.className = "ts-move";
+        for (const [dir, ch, t] of [[-1, "‹", "Mover para a esquerda"], [1, "›", "Mover para a direita"]]) {
+          const a = document.createElement("span");
+          a.setAttribute("role", "button");
+          a.tabIndex = 0;
+          a.textContent = ch;
+          a.title = t;
+          const edge = dir < 0 ? i === 0 : i === spots.length - 1;
+          if (edge) a.classList.add("off");
+          const go = (ev) => { ev.stopPropagation(); if (!edge) moveTrackSpot(room, spots, id, dir); };
+          a.addEventListener("click", go);
+          a.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(ev); } });
+          mv.appendChild(a);
+        }
+        b.appendChild(mv);
+      }
       row.appendChild(b);
     });
     stage.appendChild(row);
+    if (editing) stage.classList.add("editing");
     li.appendChild(stage);
+    if (editing) {
+      const hint = document.createElement("div");
+      hint.className = "track-hint";
+      hint.textContent = "Use as setas para deixar os spots na mesma ordem do trilho. Na dúvida, ligue um spot só para ver qual é.";
+      li.appendChild(hint);
+    }
 
     // Alvo dos controles
     const tgt = document.createElement("div");
