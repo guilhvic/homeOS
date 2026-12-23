@@ -6,6 +6,8 @@ ha-config/
 .claude/
 vapid.json
 alert-config.json
+tasks-digest.json
+photos/
 *-log.jsonl
 health-history.json
 net-monitor.json

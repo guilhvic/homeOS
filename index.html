@@ -595,65 +595,118 @@
   .rc-empty { color: var(--muted); font-size: 14px; text-align: center; padding: 32px 12px; line-height: 1.5; }
   @media (prefers-reduced-motion: reduce) { .rc-tile { transition: none; } }
 
-  /* Daily (tarefas diárias) view replaces map+aside */
-  #app-shell.view-daily {
+  /* ===== Tarefas e notas (páginas próprias; substituem mapa + painel) ===== */
+  #app-shell.view-daily, #app-shell.view-notes {
     grid-template-columns: 1fr;
     grid-template-areas: "top" "daily";
   }
-  #app-shell.view-daily #map-wrap,
-  #app-shell.view-daily aside { display: none; }
-  #app-shell:not(.view-daily) #daily-view { display: none; }
-  #app-shell.view-daily .map-only { display: none; }
-  #daily-view {
-    grid-area: daily;
-    overflow-y: auto;
-    background: var(--bg);
-    padding: 24px 16px 64px;
+  #app-shell.view-daily #map-wrap, #app-shell.view-notes #map-wrap,
+  #app-shell.view-daily #side, #app-shell.view-notes #side { display: none; }
+  #app-shell:not(.view-daily) #daily-view,
+  #app-shell:not(.view-notes) #notes-view { display: none; }
+  #app-shell.view-daily .map-only, #app-shell.view-notes .map-only { display: none; }
+  #daily-view, #notes-view { grid-area: daily; overflow-y: auto; background: var(--bg); padding: 24px 24px 64px; }
+  .tk-shell { display: flex; align-items: flex-start; gap: 24px; max-width: 1400px; margin: 0 auto; }
+  .tk-nav { flex: 0 0 210px; display: flex; flex-direction: column; gap: 4px; }
+  .tk-nav button {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; padding: 0 14px;
+    border: none; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-align: left;
   }
-  #daily-form[hidden] { display: none !important; }
-  .daily-shell { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-  .daily-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  .daily-head h2 { margin: 0; }
-  .daily-date { color: var(--muted); font-size: 13px; text-transform: capitalize; }
-  .daily-progress { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .daily-progress b { color: var(--accent); font-weight: 700; }
-  .daily-seg { display: inline-flex; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
-  .daily-seg button { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 600; padding: 5px 14px; border-radius: 999px; cursor: pointer; }
-  .daily-seg button.active { background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+  .tk-nav button:hover { color: var(--ink); }
+  .tk-nav button.on { background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .tk-nav button.gap { margin-top: 16px; }
+  .tk-nav small { font-size: 13px; font-weight: 500; }
+  .tk-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; }
+  .tk-side { flex: 0 0 350px; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); padding: 16px 20px 20px; position: sticky; top: 0; }
+  .tk-side:empty { display: none; }
+  .tk-head { display: flex; align-items: center; gap: 12px; }
+  .tk-head > div { flex: 1; min-width: 0; }
+  .tk-head h2 { margin: 0; font-size: 24px; letter-spacing: -.02em; }
+  .tk-sub { font-size: 13px; color: var(--muted); }
+  .tk-head .primary { min-height: 44px; padding: 0 18px; border-radius: 22px; font-weight: 700; flex: none; }
+  .tk-seg { display: none; gap: 2px; padding: 3px; border-radius: 14px; background: var(--paper); border: 1px solid var(--line); }
+  .tk-seg button { flex: 1; min-height: 40px; border: none; border-radius: 11px; background: transparent; color: var(--muted); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .tk-seg button.on { background: var(--ink); color: var(--bg); }
+  .tk-chips { display: none; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .tk-chips::-webkit-scrollbar { display: none; }
+  .tk-chip {
+    flex: none; min-height: 40px; padding: 0 13px; border-radius: 20px; border: 1px solid var(--line);
+    background: transparent; color: var(--ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .tk-chip.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .tk-groups { display: grid; gap: 18px; align-items: start; grid-template-columns: minmax(0, 1fr); }
+  .tk-groups.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .tk-group h3 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--ink); }
+  .tk-group.late h3 { color: var(--danger); }
+  .tk-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--paper); overflow: hidden; }
+  .tk-list:empty { display: none; }
+  .tk-row { display: flex; align-items: center; }
+  .tk-row + .tk-row { border-top: 1px solid var(--line); }
+  .tk-row.alta { box-shadow: inset 3px 0 0 0 #ef4444; }
+  .tk-check { flex: none; width: 48px; min-height: 54px; padding: 0; border: none; background: transparent; display: grid; place-items: center; cursor: pointer; }
+  .tk-check span { width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; color: transparent; }
+  .tk-check:hover span { background: var(--accent-soft); }
+  .tk-row.done .tk-check span { background: var(--muted); border-color: var(--muted); color: var(--paper); }
+  .tk-open { flex: 1; min-width: 0; min-height: 54px; padding: 8px 14px 8px 0; border: none; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
+  .tk-text { font-size: 15px; font-weight: 500; overflow-wrap: anywhere; }
+  .tk-row.done .tk-text { text-decoration: line-through; color: var(--muted); }
+  .tk-meta { font-size: 12px; color: var(--muted); }
+  .tk-meta .late { color: var(--danger); font-weight: 600; }
+  .tk-meta .now { color: var(--accent); font-weight: 600; }
+  .tk-link { align-self: flex-start; min-height: 44px; padding: 0 4px; border: none; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .tk-link:hover { color: var(--ink); }
+  .tk-link.go { color: var(--accent); }
+  .tk-links { display: flex; flex-wrap: wrap; gap: 0 14px; }
+  .tk-empty { margin: 16px 0; text-align: center; font-size: 14px; color: var(--muted); }
+  #detail .tk-check { width: 40px; min-height: 48px; }
+  #detail .tk-open { min-height: 48px; }
+  #detail .tk-text { font-size: 14px; }
 
-  .daily-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-  .daily-item {
-    display: flex; align-items: center; gap: 14px; padding: 16px 18px;
-    border: 1px solid var(--line); border-radius: 14px; background: var(--paper);
-    box-shadow: var(--shadow); cursor: pointer; transition: .18s ease; animation: cardIn .25s ease both;
-  }
-  .daily-item:hover { border-color: var(--accent); }
-  .daily-item:active { transform: scale(.99); }
-  .daily-check {
-    width: 30px; height: 30px; flex: none; border-radius: 50%;
-    border: 2px solid var(--line); display: grid; place-items: center;
-    color: transparent; transition: .18s ease;
-  }
-  .daily-check svg { width: 18px; height: 18px; }
-  .daily-item.done .daily-check { background: #2f9e5e; border-color: #2f9e5e; color: #fff; }
-  .daily-name { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; }
-  .daily-item.done { opacity: .6; }
-  .daily-item.done .daily-name { text-decoration: line-through; }
-  .daily-days { display: inline-flex; gap: 3px; flex: none; }
-  .daily-day { font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px; background: var(--bg); color: var(--muted); text-transform: uppercase; }
-  .daily-day.on { background: var(--accent-soft); color: var(--accent); }
-  .daily-manage { display: flex; gap: 4px; flex: none; }
-  .daily-icon-btn {
-    width: 32px; height: 32px; flex: none; display: grid; place-items: center; padding: 0;
-    border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--muted); cursor: pointer;
-  }
-  .daily-icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-  .daily-icon-btn.danger:hover { border-color: var(--danger, #d33); color: var(--danger, #d33); }
-  .daily-icon-btn .ic { width: 16px; height: 16px; }
-  .daily-empty { text-align: center; color: var(--muted); font-size: 14px; padding: 32px 16px; }
-  .daily-empty .big { font-size: 40px; display: block; margin-bottom: 8px; }
-  .daily-allrow { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
-  .daily-allrow .daily-name { font-size: 14px; }
+  /* Formulários: folha no celular, caixa no centro sobre o mapa, coluna nas páginas */
+  #tk-sheet { position: fixed; inset: 0; z-index: 8000; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; }
+  #tk-sheet[hidden] { display: none; }
+  .tk-box { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 48px); overflow-y: auto; box-sizing: border-box; padding: 16px 20px 20px; border-radius: 20px; background: var(--paper); border: 1px solid var(--line); }
+  .tk-form { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+  .tk-form-head { display: flex; align-items: center; justify-content: space-between; }
+  .tk-form-head h3 { margin: 0; font-size: 16px; }
+  .tk-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .tk-field > div { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk-in { min-height: 46px; box-sizing: border-box; width: 100%; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: 16px; }
+  .tk-in[type="date"] { width: auto; min-height: 40px; font-size: 14px; color-scheme: light; }
+  html[data-theme="dark"] .tk-in[type="date"] { color-scheme: dark; }
+  .tk-actions { display: flex; gap: 8px; }
+  #tk-sheet .tk-actions:last-child { position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 10px 20px 20px; background: var(--paper); }
+  .tk-btn { min-height: 46px; padding: 0 16px; border-radius: 14px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .tk-btn.danger { color: var(--danger); }
+  .tk-btn.primary { flex: 1; font-weight: 700; }
+
+  .nt-grid { display: grid; gap: 14px; align-items: start; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); }
+  #detail .nt-grid { gap: 10px; }
+  .nt-card { display: flex; gap: 12px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--paper); color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+  #detail .nt-card, #detail .nt-inline { background: var(--bg); }
+  .nt-card:hover, .nt-card.pin, .nt-inline { border-color: var(--accent); }
+  .nt-card > div { flex: 1; min-width: 0; }
+  .nt-title { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  .nt-prev { margin-top: 4px; max-height: 7.2em; overflow: hidden; font-size: 13px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+  .nt-prev ul, .nt-prev ol { margin: 0; padding-left: 18px; }
+  .nt-pin { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--accent); }
+  .nt-card img { flex: none; width: 76px; height: 76px; object-fit: cover; border-radius: 12px; }
+  .nt-inline { padding: 12px; border: 1px solid var(--accent); border-radius: 16px; }
+  .nt-form .notes-toolbar { opacity: 1; padding: 0; }
+  .nt-form .notes-toolbar button { width: 36px; height: 36px; }
+  .nt-form .notes-editor { min-height: 130px; max-height: 45vh; box-sizing: border-box; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow-wrap: anywhere; }
+  .nt-form .notes-editor:focus { border-color: var(--accent); }
+  .nt-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nt-photos:empty { display: none; }
+  .nt-photo { position: relative; }
+  .nt-photo img { display: block; width: 84px; height: 84px; object-fit: cover; border-radius: 12px; cursor: zoom-in; }
+  .nt-photo button { position: absolute; top: -8px; right: -8px; width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--paper); background: var(--danger); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+  #nt-viewer { position: fixed; inset: 0; z-index: 8200; background: rgba(0,0,0,.88); display: grid; place-items: center; padding: 16px; border: none; cursor: zoom-out; }
+  #nt-viewer[hidden] { display: none; }
+  #nt-viewer img { max-width: 100%; max-height: calc(100vh - 32px); border-radius: 8px; }
+  @media (min-width: 835px) { .tk-form { gap: 12px; } .tk-form .tk-chip, .tk-in[type="date"] { min-height: 32px; padding: 0 11px; } }
+  @media (max-width: 1100px) { .tk-side { flex-basis: 300px; } .tk-nav { flex-basis: 170px; } }
+
   #server-view {
     grid-area: server;
     overflow-y: auto;
@@ -1331,7 +1384,6 @@
     border-color: var(--muted);
   }
 
-  .items li.prio-alta,
   .grocery-items li.prio-alta { box-shadow: inset 3px 0 0 0 #ef4444; }
   .grocery-footer {
     display: flex;
@@ -1814,72 +1866,6 @@
     outline: 2px solid var(--accent-soft);
     border-color: var(--accent);
   }
-  .items { list-style: none; padding: 0; margin: 0 0 8px; }
-  .items li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    border-radius: 6px;
-    transition: background .15s, border-top .15s;
-    border-top: 2px solid transparent;
-  }
-  .items li:hover { background: var(--bg); }
-  .items li.dragging {
-    opacity: 0.4;
-    background: var(--bg);
-  }
-  .items li.drag-over {
-    border-top-color: var(--accent);
-  }
-  .items .custom-cb {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    border: 2px solid var(--line);
-    background: var(--paper);
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    transition: all .2s ease;
-    flex-shrink: 0;
-    padding: 0;
-  }
-  .items .custom-cb:hover {
-    border-color: var(--accent);
-  }
-  .items .custom-cb.checked {
-    background: var(--accent);
-    border-color: var(--accent);
-  }
-  .items .custom-cb svg {
-    width: 11px;
-    height: 11px;
-    stroke: #fff;
-    stroke-width: 4.5;
-    fill: none;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    opacity: 0;
-    transform: scale(0.6);
-    transition: all .2s cubic-bezier(0.12, 0.4, 0.29, 1.46);
-  }
-  .items .custom-cb.checked svg {
-    opacity: 1;
-    transform: scale(1);
-  }
-  .items .text { flex: 1; }
-  .items .text.done { text-decoration: line-through; color: var(--muted); }
-  .items button.x {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 16px;
-    line-height: 1;
-    padding: 2px 6px;
-  }
-  .items button.x:hover { color: var(--accent); }
   .add-item-row { display: flex; gap: 6px; }
   .add-item-row input { flex: 1; }
   .row-actions {
@@ -2856,7 +2842,7 @@
     /* Shell na VISÃO DA CASA (mapa): só header + mapa; nav vira barra inferior.
        Escopado para não pisar nas áreas das outras views (grocery/profile/etc),
        que já definem seu próprio layout de coluna única. */
-    #app-shell:not(.view-home):not(.view-grocery):not(.view-profile):not(.view-routines):not(.view-server):not(.view-daily):not(.view-remote) {
+    #app-shell:not(.view-home):not(.view-grocery):not(.view-profile):not(.view-routines):not(.view-server):not(.view-daily):not(.view-notes):not(.view-remote) {
       grid-template-columns: 1fr;
       grid-template-rows: auto 1fr;
       grid-template-areas: "top" "map";
@@ -2868,10 +2854,19 @@
     #app-shell.view-routines,
     #app-shell.view-server,
     #app-shell.view-daily,
+    #app-shell.view-notes,
     #app-shell.view-remote {
       grid-template-rows: auto 1fr;
     }
-    #home-view, #server-view, #daily-view, #remote-view { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+    #home-view, #server-view, #daily-view, #notes-view, #remote-view { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+    #daily-view, #notes-view { padding-top: 16px; padding-left: 16px; padding-right: 16px; }
+    .tk-shell { display: block; }
+    .tk-nav, .tk-side { display: none; }
+    .tk-seg, .tk-chips { display: flex; }
+    .tk-chips.off { display: none; }
+    #tk-sheet { align-items: flex-end; }
+    .tk-box { width: 100%; max-height: 88vh; border-radius: 22px 22px 0 0; border-width: 1px 0 0; padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    #tk-sheet .tk-actions:last-child { bottom: calc(-20px - env(safe-area-inset-bottom, 0px)); margin: 0 -16px calc(-20px - env(safe-area-inset-bottom, 0px)); padding: 10px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
 
     /* Header compacto; quebra em 2 linhas em vez de rolar na horizontal */
     header {
@@ -2956,6 +2951,8 @@
     .map-control-btn { width: 44px; height: 44px; }
     .sync-pill { bottom: calc(78px + env(safe-area-inset-bottom, 0px)); right: 14px; }
     .hint { max-width: calc(100vw - 24px); }
+    /* Avisos (com "Desfazer") acima da barra inferior e do painel do cômodo */
+    #toast-container { left: 16px; right: 16px; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); max-width: none; z-index: 510; }
 
     /* Painel do cômodo: sobreposição em tela cheia (bottom sheet completo) */
     #app-shell.has-selection aside {
@@ -3114,7 +3111,7 @@
           Tarefas <span class="tab-count" id="tab-count-tasks" hidden></span>
         </button>
         <button class="detail-tab" data-tab="notes" type="button" role="tab">
-          Notas <span class="tab-dot" id="tab-dot-notes" hidden></span>
+          Notas <span class="tab-count" id="tab-count-notes" hidden></span>
         </button>
       </nav>
 
@@ -3123,21 +3120,16 @@
           <input id="new-item" type="text" placeholder="Adicionar tarefa e Enter" />
           <button type="submit" hidden></button>
         </form>
-        <ul class="items" id="items"></ul>
+        <div id="items"></div>
       </section>
 
       <section class="detail-panel" data-panel="notes" hidden>
-        <div class="notes-toolbar" role="toolbar" aria-label="Formatação">
-          <button type="button" data-cmd="bold" title="Negrito (Ctrl+B)"><b>B</b></button>
-          <button type="button" data-cmd="italic" title="Itálico (Ctrl+I)"><i>I</i></button>
-          <button type="button" data-cmd="strikeThrough" title="Tachado"><s>S</s></button>
-          <span class="tb-sep"></span>
-          <button type="button" data-cmd="insertUnorderedList" title="Lista">•≡</button>
-          <button type="button" data-cmd="insertOrderedList" title="Lista numerada">1≡</button>
-          <span class="tb-sep"></span>
-          <button type="button" data-cmd="removeFormat" title="Limpar formatação">⌫</button>
-        </div>
-        <div id="notes" class="notes-editor" contenteditable="true" data-placeholder="Lembretes, projetos, manutenção…"></div>
+        <form id="add-note" class="quick-add" autocomplete="off">
+          <input id="new-note" type="text" maxlength="80" placeholder="Título da nova nota e Enter" aria-label="Título da nova nota" />
+          <button type="submit" hidden></button>
+        </form>
+        <div class="nt-grid" id="notes-list"></div>
+        <button id="notes-go" class="tk-link go" type="button">Abrir página de notas</button>
       </section>
     </div>
   </aside>
@@ -3194,50 +3186,42 @@
     <div class="rc-shell" id="rc-shell"></div>
   </main>
 
-  <!-- ============================ DAILY (TAREFAS DIÁRIAS) VIEW ============================ -->
+  <!-- ============================ TAREFAS ============================ -->
   <main id="daily-view">
-    <div class="daily-shell">
-      <div class="daily-head">
-        <div>
-          <h2>Tarefas diárias</h2>
-          <div class="daily-date" id="daily-date"></div>
+    <div class="tk-shell">
+      <nav class="tk-nav" id="tk-nav" aria-label="Filtro das tarefas"></nav>
+      <div class="tk-main">
+        <div class="tk-head">
+          <div><h2 id="tk-title">Tarefas</h2><span class="tk-sub" id="tk-summary"></span></div>
+          <button id="tk-new" class="primary" type="button">+ Nova</button>
         </div>
-        <div style="display:flex; align-items:center; gap:12px;">
-          <span class="daily-progress" id="daily-progress"></span>
-          <button id="daily-new-btn" class="primary" type="button">+ Nova</button>
-        </div>
+        <div class="tk-seg" id="tk-seg"></div>
+        <div class="tk-chips" id="tk-chips"></div>
+        <div class="tk-groups" id="tk-groups"></div>
+        <div id="tk-done"></div>
       </div>
-
-      <div class="daily-seg" id="daily-seg">
-        <button type="button" data-tab="today" class="active">Hoje</button>
-        <button type="button" data-tab="all">Todas</button>
-      </div>
-
-      <!-- Editor -->
-      <form id="daily-form" hidden style="border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--paper); display:flex; flex-direction:column; gap:12px;">
-        <input type="hidden" id="daily-edit-id" />
-        <div class="field">
-          <label for="daily-name-input">Tarefa</label>
-          <input id="daily-name-input" type="text" placeholder="ex: Tomar remédio" maxlength="80" required style="width:100%; border:1px solid var(--line); background:var(--bg); color:var(--ink); border-radius:8px; padding:10px 12px; font:inherit;" />
-        </div>
-        <div>
-          <label style="display:block; font-size:12px; color:var(--muted); margin-bottom:6px; font-weight:600;">Dias da semana</label>
-          <div class="day-chips" id="daily-days"></div>
-          <div class="day-presets">
-            <button type="button" data-preset="all">Todos os dias</button>
-            <button type="button" data-preset="week">Dias úteis</button>
-            <button type="button" data-preset="weekend">Fim de semana</button>
-          </div>
-        </div>
-        <div style="display:flex; justify-content:flex-end; gap:8px;">
-          <button id="daily-cancel-btn" class="ghost" type="button">Cancelar</button>
-          <button type="submit" class="primary">Salvar</button>
-        </div>
-      </form>
-
-      <ul class="daily-list" id="daily-list"></ul>
+      <div class="tk-side" id="tk-side"></div>
     </div>
   </main>
+
+  <!-- ============================ NOTAS ============================ -->
+  <main id="notes-view">
+    <div class="tk-shell">
+      <nav class="tk-nav" id="nt-nav" aria-label="Cômodos"></nav>
+      <div class="tk-main">
+        <div class="tk-head">
+          <div><h2 id="nt-title">Notas</h2><span class="tk-sub" id="nt-summary"></span></div>
+          <button id="nt-new" class="primary" type="button">+ Nota</button>
+        </div>
+        <div class="tk-chips" id="nt-chips"></div>
+        <div class="nt-grid" id="nt-grid"></div>
+      </div>
+      <div class="tk-side" id="nt-side"></div>
+    </div>
+  </main>
+
+  <div id="tk-sheet" role="dialog" aria-modal="true" aria-label="Editar" hidden><div class="tk-box"></div></div>
+  <button id="nt-viewer" type="button" aria-label="Fechar foto" hidden><img alt="Foto da nota"></button>
 
   <!-- ============================ PROFILE VIEW ============================ -->
   <main id="profile-view">
@@ -3677,6 +3661,7 @@
 <!-- ============================ TOASTS ============================ -->
 <div id="toast-container" aria-live="polite"></div>
 
+<script src="/tasks-core.js?v=2"></script>
 <script>
 (() => {
   "use strict";
@@ -4035,10 +4020,11 @@
   }
 
   function emptyState() {
-    return { rooms: [], selectedId: null, seq: 1, history: [], routines: [], groceries: [], groceryHistory: {}, dailyTasks: [], homeLayout: { order: [], hidden: [] }, remote: { order: [], hidden: [] }, dashUrl: "", walletUrl: "", energyTariff: 0, view: { tx: 0, ty: 0, scale: 1 } };
+    return { rooms: [], selectedId: null, seq: 1, history: [], routines: [], groceries: [], groceryHistory: {}, dailyTasks: [], tasks: [], taskV: window.TasksCore.VERSION, homeLayout: { order: [], hidden: [] }, remote: { order: [], hidden: [] }, dashUrl: "", walletUrl: "", energyTariff: 0, view: { tx: 0, ty: 0, scale: 1 } };
   }
   function normalizeState(s) {
     if (!s || typeof s !== "object") return emptyState();
+    window.TasksCore.migrate(s); // tarefas diárias e notas do formato antigo
     const v = s.view && typeof s.view === "object" ? s.view : {};
     const rooms = (Array.isArray(s.rooms) ? s.rooms : []).map(r => ({
       ...r,
@@ -4052,11 +4038,9 @@
       seq: typeof s.seq === "number" ? s.seq : 1,
       history: Array.isArray(s.history) ? s.history : [],
       routines: Array.isArray(s.routines) ? s.routines : [],
-      dailyTasks: Array.isArray(s.dailyTasks) ? s.dailyTasks.filter(t => t && typeof t.id === "string" && typeof t.name === "string").map(t => ({
-        id: t.id, name: t.name,
-        days: Array.isArray(t.days) ? t.days.filter(d => Number.isInteger(d) && d >= 0 && d <= 6) : [],
-        done: (t.done && typeof t.done === "object" && !Array.isArray(t.done)) ? t.done : {},
-      })) : [],
+      dailyTasks: [],
+      tasks: s.tasks.filter(t => t && typeof t.id === "string" && typeof t.text === "string"),
+      taskV: s.taskV,
       groceries: Array.isArray(s.groceries) ? s.groceries.filter(g => g && typeof g.id === "string" && typeof g.name === "string") : [],
       groceryHistory: (s.groceryHistory && typeof s.groceryHistory === "object" && !Array.isArray(s.groceryHistory)) ? s.groceryHistory : {},
       homeLayout: (s.homeLayout && typeof s.homeLayout === "object" && !Array.isArray(s.homeLayout))
@@ -4562,8 +4546,6 @@
     routineNotifyMsg.style.display = routineNotifyEnabled.checked ? "block" : "none";
   });
   const nameInput = document.getElementById("name");
-  const notesInput = document.getElementById("notes");
-  const itemsList = document.getElementById("items");
   const addItemForm = document.getElementById("add-item");
   const newItemInput = document.getElementById("new-item");
   const detail = document.getElementById("detail");
@@ -4633,9 +4615,9 @@
       label.textContent = labelName;
       g.appendChild(label);
 
-      const done = (room.items || []).filter(i => i.done).length;
-      const total = (room.items || []).length;
-      const metaText = total ? `${done}/${total} concluído${total === 1 ? "" : "s"}` : "sem itens";
+      const pend = (room.items || []).filter(t => !tkIsDone(t)), nNotes = (room.noteCards || []).length;
+      const isLate = pend.some(t => { const k = TC.effDue(t, tkToday()); return k && k < tkToday(); });
+      const metaText = [pend.length ? `${pend.length} tarefa${pend.length === 1 ? "" : "s"}${isLate ? ", com atraso" : ""}` : "", nNotes ? `${nNotes} nota${nNotes === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "nada pendente";
       const metaRatio = 0.6;
       const metaFsByW = Math.floor(maxTextW / Math.max(1, metaText.length * metaRatio));
       const metaFs = Math.max(8, Math.min(11, metaFsByW));
@@ -4645,6 +4627,7 @@
       meta.setAttribute("x", cx);
       meta.setAttribute("y", cy + labelFs * 0.6);
       meta.style.fontSize = metaFs + "px";
+      if (isLate) meta.style.fill = "var(--danger)";
       meta.textContent = metaText;
       g.appendChild(meta);
 
@@ -4687,7 +4670,7 @@
     } else {
       detail.hidden = false;
       if (document.activeElement !== nameInput) nameInput.value = selected.name || "";
-      if (document.activeElement !== notesInput) notesInput.innerHTML = notesToHtml(selected.notes);
+      renderRoomNotes(selected);
       renderItems(selected);
       renderDevicesPanel(selected);
       updateDetailMeta(selected);
@@ -4701,168 +4684,6 @@
     } else {
       status.textContent = "";
       hint.style.display = "none";
-    }
-  }
-
-  function renderItems(room) {
-    itemsList.innerHTML = "";
-    const items = room.items || [];
-    if (items.length === 0) {
-      const li = document.createElement("li");
-      li.style.color = "var(--muted)";
-      li.style.fontStyle = "italic";
-      li.textContent = "Nenhum item ainda.";
-      itemsList.appendChild(li);
-      return;
-    }
-    for (let i = 0; i < items.length; i++) {
-      const it = items[i];
-      const li = document.createElement("li");
-      if (it.priority === "alta") li.classList.add("prio-alta");
-
-      li.dataset.index = i;
-
-      // Handle de arrasto (drag handle)
-      const handle = document.createElement("span");
-      handle.className = "drag-handle";
-      handle.innerHTML = `
-        <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="9" cy="5" r="1.5"></circle>
-          <circle cx="9" cy="12" r="1.5"></circle>
-          <circle cx="9" cy="19" r="1.5"></circle>
-          <circle cx="15" cy="5" r="1.5"></circle>
-          <circle cx="15" cy="12" r="1.5"></circle>
-          <circle cx="15" cy="19" r="1.5"></circle>
-        </svg>
-      `;
-      handle.style.cursor = "grab";
-      handle.style.color = "var(--muted)";
-      handle.style.display = "inline-flex";
-      handle.style.alignItems = "center";
-      handle.style.userSelect = "none";
-      handle.style.padding = "2px 4px";
-      handle.style.opacity = "0.5";
-      handle.addEventListener("mouseenter", () => handle.style.opacity = "1");
-      handle.addEventListener("mouseleave", () => handle.style.opacity = "0.5");
-
-      handle.addEventListener("mousedown", () => {
-        li.setAttribute("draggable", "true");
-      });
-      handle.addEventListener("mouseup", () => {
-        li.removeAttribute("draggable");
-      });
-
-      li.addEventListener("dragstart", (e) => {
-        e.dataTransfer.setData("text/plain", i);
-        li.classList.add("dragging");
-        e.dataTransfer.effectAllowed = "move";
-      });
-
-      li.addEventListener("dragend", () => {
-        li.removeAttribute("draggable");
-        li.classList.remove("dragging");
-        const listItems = itemsList.querySelectorAll("li");
-        listItems.forEach(item => item.classList.remove("drag-over"));
-      });
-
-      li.addEventListener("dragover", (e) => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "move";
-        const draggingEl = itemsList.querySelector(".dragging");
-        if (draggingEl && draggingEl !== li) {
-          li.classList.add("drag-over");
-        }
-      });
-
-      li.addEventListener("dragleave", () => {
-        li.classList.remove("drag-over");
-      });
-
-      li.addEventListener("drop", (e) => {
-        e.preventDefault();
-        li.classList.remove("drag-over");
-        const fromIndex = parseInt(e.dataTransfer.getData("text/plain"), 10);
-        const toIndex = i;
-
-        if (fromIndex !== toIndex && !isNaN(fromIndex)) {
-          const reordered = [...room.items];
-          const [movedItem] = reordered.splice(fromIndex, 1);
-          reordered.splice(toIndex, 0, movedItem);
-          room.items = reordered;
-          scheduleSave();
-          render();
-        }
-      });
-
-      const prio = makePrioButton(
-        () => it.priority,
-        (p) => {
-          it.priority = p || undefined;
-          logActivity(`Prioridade de "${escapeHtml(it.text)}" em <b>${escapeHtml(room.name)}</b>: <b>${p || "normal"}</b>`);
-          scheduleSave();
-          render();
-        }
-      );
-
-      const cb = document.createElement("button");
-      cb.type = "button";
-      cb.className = "custom-cb" + (it.done ? " checked" : "");
-      cb.title = it.done ? "Marcar como pendente" : "Marcar como concluído";
-      cb.innerHTML = `
-        <svg viewBox="0 0 24 24">
-          <polyline points="20 6 9 17 4 12"></polyline>
-        </svg>
-      `;
-      cb.addEventListener("click", () => {
-        it.done = !it.done;
-        cb.classList.toggle("checked", it.done);
-        cb.title = it.done ? "Marcar como pendente" : "Marcar como concluído";
-        logActivity(`${it.done ? "Concluído" : "Reaberto"} em <b>${escapeHtml(room.name)}</b>: "${escapeHtml(it.text)}"`);
-        scheduleSave();
-        render();
-      });
-
-      const span = document.createElement("span");
-      span.className = "text" + (it.done ? " done" : "");
-      span.textContent = it.text;
-      span.contentEditable = "true";
-      span.spellcheck = false;
-      const prevText = it.text;
-      span.addEventListener("blur", () => {
-        const t = span.textContent.trim();
-        if (!t) {
-          room.items = room.items.filter(x => x.id !== it.id);
-          logActivity(`Item removido de <b>${escapeHtml(room.name)}</b>: "${escapeHtml(prevText)}"`);
-        } else if (t !== prevText) {
-          it.text = t;
-          logActivity(`Item editado em <b>${escapeHtml(room.name)}</b>: "${escapeHtml(prevText)}" → "${escapeHtml(t)}"`);
-        } else {
-          return;
-        }
-        scheduleSave();
-        render();
-      });
-      span.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") { e.preventDefault(); span.blur(); }
-      });
-
-      const x = document.createElement("button");
-      x.className = "x";
-      x.title = "Remover";
-      x.textContent = "×";
-      x.addEventListener("click", () => {
-        room.items = room.items.filter(i => i.id !== it.id);
-        logActivity(`Item removido de <b>${escapeHtml(room.name)}</b>: "${escapeHtml(it.text)}"`);
-        scheduleSave();
-        render();
-      });
-
-      li.appendChild(handle);
-      li.appendChild(prio);
-      li.appendChild(cb);
-      li.appendChild(span);
-      li.appendChild(x);
-      itemsList.appendChild(li);
     }
   }
 
@@ -6853,8 +6674,8 @@
     }, 800);
   });
 
-  // Notes: rich-text editor (contenteditable). Stored as sanitized HTML in
-  // room.notes. Legacy plain-text notes are HTML-escaped with \n → <br>.
+  // Notas: texto rico (contenteditable), guardado como HTML limpo em
+  // room.noteCards[].html. Legacy plain-text notes are HTML-escaped with \n → <br>.
   const NOTES_ALLOWED_TAGS = new Set(["B","STRONG","I","EM","S","STRIKE","DEL","UL","OL","LI","P","DIV","BR"]);
   function sanitizeNotesHtml(html) {
     const tpl = document.createElement("template");
@@ -6899,64 +6720,13 @@
     return !tmp.textContent.trim();
   }
 
-  let notesTimer = null, prevNotes = null;
-  notesInput.addEventListener("focus", () => {
-    const r = currentRoom(); prevNotes = r ? (r.notes || "") : null;
-  });
-  notesInput.addEventListener("input", () => {
-    const r = currentRoom(); if (!r) return;
-    const clean = sanitizeNotesHtml(notesInput.innerHTML);
-    r.notes = notesIsEmpty(clean) ? "" : clean;
-    scheduleSave();
-    clearTimeout(notesTimer);
-    notesTimer = setTimeout(() => {
-      if (prevNotes != null && prevNotes !== r.notes) {
-        logActivity(`Notas de <b>${escapeHtml(r.name)}</b> atualizadas`);
-        prevNotes = r.notes;
-        scheduleSave();
-      }
-    }, 1200);
-  });
-  // Paste as sanitized content (keeps allowed formatting, drops the rest)
-  notesInput.addEventListener("paste", (e) => {
-    e.preventDefault();
-    const html = e.clipboardData.getData("text/html");
-    const text = e.clipboardData.getData("text/plain");
-    const insert = html ? sanitizeNotesHtml(html) : escapeHtml(text).replace(/\n/g, "<br>");
-    document.execCommand("insertHTML", false, insert);
-  });
-
-  // Toolbar
-  const notesToolbar = document.querySelector(".notes-toolbar");
-  notesToolbar.addEventListener("mousedown", (e) => e.preventDefault()); // keep editor selection/focus
-  notesToolbar.addEventListener("click", (e) => {
-    const btn = e.target.closest("button[data-cmd]");
-    if (!btn) return;
-    notesInput.focus();
-    document.execCommand(btn.dataset.cmd, false, null);
-    updateToolbarState();
-    notesInput.dispatchEvent(new Event("input"));
-  });
-  function updateToolbarState() {
-    for (const btn of notesToolbar.querySelectorAll("button[data-cmd]")) {
-      const cmd = btn.dataset.cmd;
-      if (["bold","italic","strikeThrough","insertUnorderedList","insertOrderedList"].includes(cmd)) {
-        let on = false;
-        try { on = document.queryCommandState(cmd); } catch {}
-        btn.classList.toggle("active", on);
-      }
-    }
-  }
-  notesInput.addEventListener("keyup", updateToolbarState);
-  notesInput.addEventListener("mouseup", updateToolbarState);
-
   addItemForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const r = currentRoom(); if (!r) return;
     const t = newItemInput.value.trim();
     if (!t) return;
     r.items = r.items || [];
-    r.items.push({ id: uid(), text: t, done: false });
+    r.items.push({ id: uid(), text: t, done: false, due: null, rep: null });
     logActivity(`Item adicionado em <b>${escapeHtml(r.name)}</b>: "${escapeHtml(t)}"`);
     newItemInput.value = "";
     scheduleSave();
@@ -7002,6 +6772,7 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Delete" && e.key !== "Backspace") return;
+    if (currentView !== "map" || !tkSheet.hidden) return; // só no mapa: em outra aba apagaria o cômodo sem aparecer
     const tag = (e.target.tagName || "").toLowerCase();
     if (tag === "input" || tag === "textarea" || e.target.isContentEditable) return;
     const r = currentRoom(); if (!r) return;
@@ -7379,155 +7150,493 @@
     const chips = DAY_LABELS.map((lab, i) => `<span class="rw-day ${d.includes(i) ? "on" : ""}">${lab[0]}</span>`).join("");
     return `<span class="rw-days">${chips}</span>`;
   }
-  // ===== Tarefas diárias (checklist recorrente por dia da semana) =====
-  const dailyForm = document.getElementById("daily-form");
-  const dailyNameInput = document.getElementById("daily-name-input");
-  const dailyEditId = document.getElementById("daily-edit-id");
-  const dailyDaysEl = document.getElementById("daily-days");
-  const dailyList = document.getElementById("daily-list");
-  let dailyTab = "today";
+  // ===== Tarefas e notas =====
+  // As regras (prazo, repetição, migração) ficam em tasks-core.js, comum ao servidor.
+  const TC = window.TasksCore;
+  const tkToday = () => dateKey(new Date());
+  const tkPhone = () => window.matchMedia("(max-width: 834px)").matches;
+  const tkSheet = document.getElementById("tk-sheet");
+  const tkSheetBox = tkSheet.querySelector(".tk-box");
+  let tkTab = "today";        // "today" | "all"
+  let tkRoom = "";            // filtro da Casa toda: "" = todos, "-" = sem cômodo, ou room.id
+  let tkDoneOpen = false, tkPanelDoneOpen = false;
+  let ntRoomId = null;        // cômodo da página de notas
+  let ntPanelOpen = null;     // { roomId, id } da nota aberta no painel do mapa
+  let tkOnClose = null;       // ação ao fechar o formulário aberto
 
-  function dailyBuildChips() {
-    dailyDaysEl.innerHTML = "";
-    for (let i = 0; i < 7; i++) {
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "day-chip"; b.dataset.day = String(i); b.textContent = DAY_LABELS[i];
-      b.addEventListener("click", () => b.classList.toggle("on"));
-      dailyDaysEl.appendChild(b);
+  function tkFind(id) {
+    const hit = TC.all(state).find(x => x.t.id === id);
+    return hit ? { ...hit, list: hit.room ? hit.room.items : state.tasks } : null;
+  }
+  function tkDueText(k, today) {
+    if (!k) return "sem prazo";
+    const n = TC.diff(k, today);
+    if (n < 0) return `atrasada há ${-n} dia${n === -1 ? "" : "s"}`;
+    if (n === 0) return "hoje";
+    if (n === 1) return "amanhã";
+    const d = TC.parse(k);
+    if (n < 7) return d.toLocaleDateString("pt-BR", { weekday: "long" }).replace("-feira", "");
+    return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", ...(d.getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) });
+  }
+  function tkRepText(rep) {
+    const r = TC.normRep(rep);
+    if (!r) return "";
+    if (r.k === "month") return r.n === 1 ? "todo mês" : `a cada ${r.n} meses`;
+    const s = r.days.join(",");
+    if (r.days.length === 7) return "todo dia";
+    if (s === "1,2,3,4,5") return "dias úteis";
+    if (s === "0,6") return "fim de semana";
+    return "toda semana: " + r.days.map(d => DAY_LABELS[d].toLowerCase()).join(", ");
+  }
+  function tkRowHtml({ t, room }, showRoom) {
+    const today = tkToday(), done = t.done || TC.doneToday(t, today), due = TC.effDue(t, today);
+    const rep = tkRepText(t.rep);
+    const cls = done || !due ? "" : due < today ? "late" : due === today ? "now" : "";
+    const dueTxt = TC.doneToday(t, today) ? "feita hoje, volta " + tkDueText(due, today) : tkDueText(due, today);
+    const parts = [];
+    if (showRoom && room) parts.push(escapeHtml(room.name || "Sem nome"));
+    parts.push(`<span class="${cls}">${dueTxt}</span>`);
+    if (rep) parts.push(rep);
+    return `<li class="tk-row ${done ? "done" : ""} ${t.priority === "alta" && !done ? "alta" : ""}">
+      <button type="button" class="tk-check" data-tk-check="${escapeHtml(t.id)}" aria-label="${done ? "Reabrir" : "Concluir"}: ${escapeHtml(t.text)}"><span>${svgIcon("check", 13)}</span></button>
+      <button type="button" class="tk-open" data-tk-open="${escapeHtml(t.id)}"><span class="tk-text">${escapeHtml(t.text)}</span><span class="tk-meta">${parts.join(" · ")}</span></button>
+    </li>`;
+  }
+  const tkIsDone = t => t.done || TC.doneToday(t, tkToday());
+
+  // Salva e redesenha tudo que mostra tarefas ou notas.
+  function tkChanged() {
+    scheduleSave();
+    render();
+    if (currentView === "daily") renderDaily();
+    else if (currentView === "notes") renderNotesPage();
+    else if (currentView === "home") renderHome();
+  }
+  function tkUndo(msg, undo) {
+    showToast(msg, "info", 7000, { label: "Desfazer", onClick: () => { undo(); tkChanged(); } });
+  }
+  function tkCheck(id) {
+    const f = tkFind(id);
+    if (!f) return;
+    const { t, room } = f, where = room ? ` em <b>${escapeHtml(room.name)}</b>` : "", today = tkToday();
+    if (tkIsDone(t)) {
+      TC.reopen(t);
+      logActivity(`Reaberto${where}: "${escapeHtml(t.text)}"`);
+      tkChanged();
+      return;
     }
-  }
-  function dailySetDays(days) {
-    const set = new Set(Array.isArray(days) ? days : []);
-    for (const b of dailyDaysEl.children) b.classList.toggle("on", set.has(Number(b.dataset.day)));
-  }
-  function dailyGetDays() {
-    const out = [];
-    for (const b of dailyDaysEl.children) if (b.classList.contains("on")) out.push(Number(b.dataset.day));
-    return out;
-  }
-  if (dailyDaysEl) dailyBuildChips();
-  document.querySelectorAll("#daily-form .day-presets button").forEach(btn => {
-    btn.addEventListener("click", () => {
-      const p = btn.dataset.preset;
-      dailySetDays(p === "week" ? [1, 2, 3, 4, 5] : p === "weekend" ? [0, 6] : [0, 1, 2, 3, 4, 5, 6]);
+    const before = { ...t };
+    TC.complete(t, today);
+    logActivity(`Concluído${where}: "${escapeHtml(t.text)}"`);
+    tkChanged();
+    tkUndo(t.rep ? `Feita. Volta ${tkDueText(t.due, today)}.` : "Tarefa concluída.", () => {
+      const now = tkFind(id);
+      if (!now) return;
+      for (const k of Object.keys(now.t)) delete now.t[k];
+      Object.assign(now.t, before);
     });
+  }
+  function tkClearDone(match) {
+    const removed = TC.all(state).filter(x => x.t.done && match(x));
+    if (!removed.length) return;
+    const ids = new Set(removed.map(x => x.t.id));
+    state.tasks = state.tasks.filter(t => !ids.has(t.id));
+    for (const r of state.rooms) if (r.items) r.items = r.items.filter(t => !ids.has(t.id));
+    tkChanged();
+    tkUndo(removed.length === 1 ? "1 concluída apagada." : `${removed.length} concluídas apagadas.`, () => {
+      for (const { t, room } of removed) tkListOf(room && room.id).push(t);
+    });
+  }
+  // Lista onde a tarefa mora; cai em "sem cômodo" se o cômodo não existe mais.
+  function tkListOf(roomId) {
+    const r = roomId && state.rooms.find(x => x.id === roomId);
+    if (!r) return state.tasks;
+    return r.items || (r.items = []);
+  }
+  document.addEventListener("click", (e) => {
+    const c = e.target.closest("[data-tk-check]");
+    if (c) { tkCheck(c.dataset.tkCheck); return; }
+    const o = e.target.closest("[data-tk-open]");
+    if (o) { const f = tkFind(o.dataset.tkOpen); if (f) tkEdit(f.t, f.room); }
   });
-  function daysSummaryHtmlDaily(days) {
-    const d = Array.isArray(days) ? days : [];
-    const active = (!d.length || d.length === 7) ? [0, 1, 2, 3, 4, 5, 6] : d;
-    return `<span class="daily-days">` + DAY_LABELS.map((lab, i) => `<span class="daily-day ${active.includes(i) ? "on" : ""}">${lab[0]}</span>`).join("") + `</span>`;
-  }
-  function showDailyEditor(task = null) {
-    dailyForm.reset();
-    dailyForm.hidden = false;
-    if (task) { dailyEditId.value = task.id; dailyNameInput.value = task.name; dailySetDays(task.days); }
-    else { dailyEditId.value = ""; dailySetDays([0, 1, 2, 3, 4, 5, 6]); }
-    setTimeout(() => dailyNameInput.focus(), 0);
-  }
-  document.getElementById("daily-new-btn")?.addEventListener("click", () => showDailyEditor(null));
-  document.getElementById("daily-cancel-btn")?.addEventListener("click", () => { dailyForm.hidden = true; });
-  dailyForm?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = dailyNameInput.value.trim();
-    if (!name) return;
-    state.dailyTasks = state.dailyTasks || [];
-    const id = dailyEditId.value;
-    if (id) {
-      const t = state.dailyTasks.find(x => x.id === id);
-      if (t) { t.name = name; t.days = dailyGetDays(); }
-    } else {
-      state.dailyTasks.push({ id: "dt-" + Date.now(), name, days: dailyGetDays(), done: {} });
-    }
-    dailyForm.hidden = true;
-    scheduleSave();
-    renderDaily();
-  });
-  document.getElementById("daily-seg")?.addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-tab]");
-    if (!b) return;
-    dailyTab = b.dataset.tab;
-    for (const x of e.currentTarget.querySelectorAll("button")) x.classList.toggle("active", x === b);
-    renderDaily();
-  });
-  function dailyPruneDone(t) {
-    const keys = Object.keys(t.done || {});
-    if (keys.length <= 70) return;
-    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - 60);
-    const ck = dateKey(cutoff);
-    for (const k of keys) if (k < ck) delete t.done[k];
-  }
-  function dailyToggle(id) {
-    const t = (state.dailyTasks || []).find(x => x.id === id);
-    if (!t) return;
-    const k = dateKey(new Date());
-    t.done = t.done || {};
-    if (t.done[k]) delete t.done[k]; else t.done[k] = true;
-    dailyPruneDone(t);
-    scheduleSave();
-    renderDaily();
-  }
-  async function dailyDelete(id) {
-    const t = (state.dailyTasks || []).find(x => x.id === id);
-    if (!t) return;
-    if (!await customConfirm(`Excluir a tarefa "${t.name}"?`)) return;
-    state.dailyTasks = state.dailyTasks.filter(x => x.id !== id);
-    scheduleSave();
-    renderDaily();
-  }
-  dailyList?.addEventListener("click", (e) => {
-    const editBtn = e.target.closest(".daily-edit");
-    if (editBtn) { const t = (state.dailyTasks || []).find(x => x.id === editBtn.dataset.id); if (t) showDailyEditor(t); return; }
-    const delBtn = e.target.closest(".daily-del");
-    if (delBtn) { dailyDelete(delBtn.dataset.id); return; }
-    const item = e.target.closest(".daily-item");
-    if (item) dailyToggle(item.dataset.id);
-  });
-  function renderDaily() {
-    if (!dailyList || !state) return;
-    const now = new Date();
-    const todayKey = dateKey(now);
-    const dow = now.getDay();
-    const dateEl = document.getElementById("daily-date");
-    if (dateEl) dateEl.textContent = now.toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
-    const progEl = document.getElementById("daily-progress");
-    const tasks = state.dailyTasks || [];
-    const isToday = t => !t.days || !t.days.length || t.days.includes(dow);
 
-    if (dailyTab === "all") {
-      if (progEl) progEl.textContent = `${tasks.length} tarefa${tasks.length === 1 ? "" : "s"}`;
-      if (!tasks.length) { dailyList.innerHTML = `<li class="daily-empty"><span class="big">🗓️</span>Nenhuma tarefa ainda.<br>Toque em "+ Nova".</li>`; return; }
-      dailyList.innerHTML = tasks.map(t => `
-        <li class="daily-allrow">
-          <span class="daily-name">${escapeHtml(t.name)}</span>
-          ${daysSummaryHtmlDaily(t.days)}
-          <span class="daily-manage">
-            <button class="daily-icon-btn daily-edit" data-id="${t.id}" title="Editar" aria-label="Editar">${svgIcon("pencil", 16)}</button>
-            <button class="daily-icon-btn danger daily-del" data-id="${t.id}" title="Excluir" aria-label="Excluir">${svgIcon("trash", 16)}</button>
-          </span>
-        </li>`).join("");
-      return;
-    }
-    // Aba HOJE
-    const todays = tasks.filter(isToday);
-    const doneCount = todays.filter(t => t.done && t.done[todayKey]).length;
-    if (progEl) progEl.innerHTML = todays.length ? `<b>${doneCount}</b>/${todays.length} hoje` : "";
-    if (!todays.length) {
-      dailyList.innerHTML = `<li class="daily-empty"><span class="big">✅</span>Nada para hoje.<br>${tasks.length ? "Suas tarefas são em outros dias." : 'Toque em "+ Nova" para criar.'}</li>`;
-      return;
-    }
-    const sorted = [...todays].sort((a, b) => (!!(a.done && a.done[todayKey])) - (!!(b.done && b.done[todayKey])));
-    dailyList.innerHTML = sorted.map(t => {
-      const done = !!(t.done && t.done[todayKey]);
-      return `<li class="daily-item ${done ? "done" : ""}" data-id="${t.id}">
-        <span class="daily-check">${svgIcon("check", 18)}</span>
-        <span class="daily-name">${escapeHtml(t.name)}</span>
-        <span class="daily-manage">
-          <button class="daily-icon-btn daily-edit" data-id="${t.id}" title="Editar" aria-label="Editar">${svgIcon("pencil", 16)}</button>
-          <button class="daily-icon-btn danger daily-del" data-id="${t.id}" title="Excluir" aria-label="Excluir">${svgIcon("trash", 16)}</button>
-        </span>
-      </li>`;
-    }).join("");
+  // --- Lugar do formulário: coluna da página, ou por cima da tela ---
+  function tkHost() {
+    if (!tkPhone() && currentView === "daily") return document.getElementById("tk-side");
+    if (!tkPhone() && currentView === "notes") return document.getElementById("nt-side");
+    return tkSheetBox;
   }
+  function tkMount(el, onClose) {
+    tkClose();
+    const host = tkHost();
+    host.replaceChildren(el);
+    tkSheet.hidden = host !== tkSheetBox;
+    tkOnClose = onClose || null;
+  }
+  function tkClose() {
+    const fn = tkOnClose;
+    tkOnClose = null;
+    tkSheet.hidden = true;
+    for (const h of [tkSheetBox, document.getElementById("tk-side"), document.getElementById("nt-side")]) h.replaceChildren();
+    if (fn) fn();
+  }
+  tkSheet.addEventListener("mousedown", (e) => { if (e.target === tkSheet) tkClose(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    const viewer = document.getElementById("nt-viewer");
+    if (!viewer.hidden) viewer.hidden = true;
+    else if (!tkSheet.hidden) tkClose();
+  });
+
+  // --- Formulário da tarefa ---
+  function tkEdit(task, room) {
+    const today = tkToday();
+    const d = {
+      text: task ? task.text : "", roomId: room ? room.id : "",
+      due: task ? TC.effDue(task, today) : today, rep: task ? TC.normRep(task.rep) : null,
+      priority: (task && task.priority) || "",
+    };
+    const form = document.createElement("form");
+    form.className = "tk-form";
+    form.innerHTML = `
+      <div class="tk-form-head"><h3>${task ? "Detalhes da tarefa" : "Nova tarefa"}</h3><button type="button" class="tk-link" data-close>Fechar</button></div>
+      <label class="tk-field">Tarefa<input class="tk-in" type="text" maxlength="200" placeholder="O que precisa ser feito?"></label>
+      <div data-fields style="display:contents"></div>
+      <div class="tk-actions">${task ? `<button type="button" class="tk-btn danger" data-del>Excluir</button>` : ""}<button type="submit" class="tk-btn primary">Salvar</button></div>`;
+    const input = form.querySelector(".tk-in");
+    input.value = d.text;
+    const fields = form.querySelector("[data-fields]");
+    const chip = (act, val, name, on) => `<button type="button" class="tk-chip ${on ? "on" : ""}" aria-pressed="${on}" data-act="${act}" data-val="${escapeHtml(String(val))}">${escapeHtml(name)}</button>`;
+    const draw = () => {
+      const tomorrow = TC.addDays(today, 1), r = d.rep;
+      fields.innerHTML = `
+        <div class="tk-field">Cômodo<div>${chip("room", "", "Sem cômodo", !d.roomId)}${state.rooms.map(x => chip("room", x.id, x.name || "Sem nome", d.roomId === x.id)).join("")}</div></div>
+        <div class="tk-field">Prazo<div>${chip("due", "", "Sem prazo", !d.due)}${chip("due", today, "Hoje", d.due === today)}${chip("due", tomorrow, "Amanhã", d.due === tomorrow)}<input class="tk-in" type="date" aria-label="Data do prazo" value="${d.due || ""}"></div></div>
+        <div class="tk-field">Repetir<div>${chip("rep", "", "Não repete", !r)}${chip("rep", "week", "Dias da semana", !!r && r.k === "week")}${chip("rep", "1", "Todo mês", !!r && r.k === "month" && r.n === 1)}${chip("rep", "3", "A cada 3 meses", !!r && r.k === "month" && r.n === 3)}</div>
+        ${r && r.k === "week" ? `<div>${DAY_LABELS.map((l, i) => chip("day", i, l, r.days.includes(i))).join("")}</div>` : ""}</div>
+        <div class="tk-field">Prioridade<div>${chip("prio", "", "Normal", !d.priority)}${chip("prio", "alta", "Alta", d.priority === "alta")}${chip("prio", "baixa", "Baixa", d.priority === "baixa")}</div></div>`;
+      fields.querySelector("input[type=date]").addEventListener("change", (e) => {
+        d.due = TC.isKey(e.target.value) ? e.target.value : null;
+        if (!d.due) d.rep = null;
+        draw();
+      });
+    };
+    fields.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-act]");
+      if (!b) return;
+      const { act, val } = b.dataset;
+      if (act === "room") d.roomId = val;
+      else if (act === "prio") d.priority = val;
+      else if (act === "due") { d.due = val || null; if (!val) d.rep = null; }
+      else if (act === "rep") {
+        d.rep = !val ? null : val === "week" ? { k: "week", days: [TC.parse(d.due || today).getDay()] } : { k: "month", n: Number(val) };
+        if (val && !d.due) d.due = today;
+      } else if (act === "day") {
+        const n = Number(val), days = d.rep.days;
+        d.rep = { k: "week", days: days.includes(n) ? days.filter(x => x !== n) : [...days, n].sort() };
+      }
+      draw();
+    });
+    form.querySelector("[data-close]").addEventListener("click", tkClose);
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) { input.focus(); return; }
+      if (d.rep && d.rep.k === "week" && !d.rep.days.length) { showToast("Escolha pelo menos um dia da semana", "error"); return; }
+      let due = d.due;
+      if (d.rep && d.rep.k === "week" && !d.rep.days.includes(TC.parse(due).getDay())) due = TC.weekOnOrAfter(d.rep.days, due);
+      const cur = task && tkFind(task.id);
+      const t = cur ? cur.t : { id: uid(), done: false };
+      t.text = text; t.due = due || null; t.rep = d.rep; t.priority = d.priority || undefined;
+      const target = tkListOf(d.roomId);
+      if (!cur) target.push(t);
+      else if (cur.list !== target) { cur.list.splice(cur.list.indexOf(t), 1); target.push(t); }
+      logActivity(`Tarefa ${cur ? "editada" : "adicionada"}: "${escapeHtml(text)}"`);
+      tkClose();
+      tkChanged();
+    });
+    form.querySelector("[data-del]")?.addEventListener("click", () => {
+      const f = tkFind(task.id);
+      tkClose();
+      if (!f) return;
+      const at = f.list.indexOf(f.t), roomId = f.room && f.room.id;
+      f.list.splice(at, 1);
+      logActivity(`Tarefa excluída: "${escapeHtml(f.t.text)}"`);
+      tkChanged();
+      tkUndo("Tarefa excluída.", () => { tkListOf(roomId).splice(at, 0, f.t); });
+    });
+    draw();
+    tkMount(form);
+    if (!task) setTimeout(() => input.focus(), 0);
+  }
+
+  // --- Página de tarefas ---
+  function renderDaily() {
+    if (!state) return;
+    const today = tkToday(), all = TC.all(state), open = all.filter(x => !tkIsDone(x.t));
+    const loose = all.some(x => !x.room);
+    if (tkRoom === "-" ? !loose : tkRoom && !state.rooms.some(r => r.id === tkRoom)) tkRoom = "";
+    const inRoom = x => !tkRoom || (tkRoom === "-" ? !x.room : !!x.room && x.room.id === tkRoom);
+    const house = tkTab === "all";
+    const dueIn = (a, b) => TC.sort(open.filter(({ t }) => { const k = TC.effDue(t, today); if (!k) return false; const n = TC.diff(k, today); return n >= a && n <= b; }), today);
+    const late = dueIn(-1e9, -1), now = dueIn(0, 0);
+    const rooms = [...state.rooms.map(r => ({ id: r.id, name: r.name || "Sem nome" })), ...(loose ? [{ id: "-", name: "Sem cômodo" }] : [])];
+    const countOf = id => open.filter(x => id === "-" ? !x.room : x.room && x.room.id === id).length;
+
+    const nav = (tab, room, name, n, gap) => {
+      const on = tkTab === tab && (tab === "today" || tkRoom === room);
+      return `<button type="button" class="${on ? "on" : ""} ${gap ? "gap" : ""}" aria-pressed="${on}" data-tab="${tab}" data-room="${escapeHtml(room)}"><span>${escapeHtml(name)}</span><small>${n || ""}</small></button>`;
+    };
+    document.getElementById("tk-nav").innerHTML = nav("today", "", "Hoje", late.length + now.length) + nav("all", "", "Casa toda", open.length)
+      + rooms.map((r, i) => nav("all", r.id, r.name, countOf(r.id), i === 0)).join("");
+    document.getElementById("tk-seg").innerHTML = [["today", "Hoje"], ["all", "Casa toda"]].map(([k, n]) =>
+      `<button type="button" class="${tkTab === k ? "on" : ""}" aria-pressed="${tkTab === k}" data-tab="${k}">${n}</button>`).join("");
+    const chips = document.getElementById("tk-chips"), left = chips.scrollLeft;
+    chips.classList.toggle("off", !house);
+    chips.innerHTML = [{ id: "", name: "Todos" }, ...rooms].map(r => `<button type="button" class="tk-chip ${tkRoom === r.id ? "on" : ""}" aria-pressed="${tkRoom === r.id}" data-tab="all" data-room="${escapeHtml(r.id)}">${escapeHtml(r.name)}</button>`).join("");
+    chips.scrollLeft = left;
+
+    document.getElementById("tk-title").textContent = !house ? "Hoje" : tkRoom ? rooms.find(r => r.id === tkRoom).name : "Casa toda";
+    document.getElementById("tk-summary").textContent = `${open.length} pendente${open.length === 1 ? "" : "s"}` + (late.length ? ` · ${late.length} atrasada${late.length === 1 ? "" : "s"}` : "");
+    const group = (name, list, showRoom, cls = "") => list.length ? `<section class="tk-group ${cls}"><h3>${escapeHtml(name)}</h3><ul class="tk-list">${list.map(x => tkRowHtml(x, showRoom)).join("")}</ul></section>` : "";
+    const html = house
+      ? rooms.filter(r => !tkRoom || r.id === tkRoom).map(r => group(r.name, TC.sort(open.filter(x => r.id === "-" ? !x.room : x.room && x.room.id === r.id), today), false)).join("")
+      : group("Atrasadas", late, true, "late") + group("Hoje", now, true) + group("Próximos 7 dias", dueIn(1, 7), true);
+    const groups = document.getElementById("tk-groups");
+    groups.classList.toggle("wide", house && !tkRoom);
+    groups.innerHTML = html || `<p class="tk-empty">${house ? "Nada pendente por aqui." : "Nada para hoje nem para os próximos 7 dias."}</p>`;
+
+    // Em "Hoje" só entram as concluídas de hoje; na casa, todas.
+    const done = all.filter(x => tkIsDone(x.t) && (house ? inRoom(x) : !x.t.done || x.t.doneAt === today));
+    document.getElementById("tk-done").innerHTML = !done.length ? "" : `
+      <div class="tk-links"><button type="button" class="tk-link" data-done-toggle aria-expanded="${tkDoneOpen}">${tkDoneOpen ? "Esconder" : "Ver"} concluídas (${done.length})</button>
+      ${tkDoneOpen && house && done.some(x => x.t.done) ? `<button type="button" class="tk-link" data-done-clear>Apagar concluídas</button>` : ""}</div>
+      ${tkDoneOpen ? `<ul class="tk-list">${done.map(x => tkRowHtml(x, true)).join("")}</ul>` : ""}`;
+  }
+  document.getElementById("daily-view").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tab]");
+    if (b) {
+      tkTab = b.dataset.tab;
+      if (b.dataset.room !== undefined) tkRoom = b.dataset.room;
+      tkClose();
+      renderDaily();
+    } else if (e.target.closest("[data-done-toggle]")) { tkDoneOpen = !tkDoneOpen; renderDaily(); }
+    else if (e.target.closest("[data-done-clear]")) tkClearDone(({ room }) => !tkRoom || (tkRoom === "-" ? !room : !!room && room.id === tkRoom));
+  });
+  document.getElementById("tk-new").addEventListener("click", () => {
+    tkEdit(null, tkTab === "all" ? state.rooms.find(r => r.id === tkRoom) : null);
+  });
+
+  // --- Tarefas no painel do cômodo ---
+  function renderItems(room) {
+    const box = document.getElementById("items"), today = tkToday();
+    const items = (room.items || []).map(t => ({ t, room }));
+    const open = TC.sort(items.filter(x => !tkIsDone(x.t)), today), done = items.filter(x => tkIsDone(x.t));
+    box.innerHTML = (open.length ? `<ul class="tk-list">${open.map(x => tkRowHtml(x, false)).join("")}</ul>` : `<p class="tk-empty">Nenhuma tarefa pendente.</p>`)
+      + (tkPanelDoneOpen && done.length ? `<ul class="tk-list" style="margin-top:10px">${done.map(x => tkRowHtml(x, false)).join("")}</ul>` : "")
+      + `<div class="tk-links">${done.length ? `<button type="button" class="tk-link" data-done-toggle aria-expanded="${tkPanelDoneOpen}">${tkPanelDoneOpen ? "Esconder" : "Ver"} concluídas (${done.length})</button>` : ""}
+        <button type="button" class="tk-link go" data-go>Abrir página de tarefas</button></div>`;
+  }
+  document.getElementById("items").addEventListener("click", (e) => {
+    const r = currentRoom();
+    if (!r) return;
+    if (e.target.closest("[data-done-toggle]")) { tkPanelDoneOpen = !tkPanelDoneOpen; renderItems(r); }
+    else if (e.target.closest("[data-go]")) { tkTab = "all"; tkRoom = r.id; setView("daily"); }
+  });
+
+  // --- Notas ---
+  const ntSorted = r => (r.noteCards || []).slice().sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0));
+  const ntPhoto = id => "/api/photos/" + encodeURIComponent(id);
+  const ntBlank = n => !n.title.trim() && notesIsEmpty(n.html) && !(n.photos || []).length;
+  function ntNew(room, title = "") {
+    const n = { id: uid(), title, html: "", pin: false, photos: [] };
+    (room.noteCards = room.noteCards || []).push(n);
+    return n;
+  }
+  function ntCardHtml(n) {
+    const photo = (n.photos || [])[0];
+    return `<button type="button" class="nt-card ${n.pin ? "pin" : ""}" data-note="${escapeHtml(n.id)}"><div>
+      <div class="nt-title">${escapeHtml(n.title || "Sem título")}</div>
+      ${notesIsEmpty(n.html) ? "" : `<div class="nt-prev">${notesToHtml(n.html)}</div>`}
+      ${n.pin ? `<div class="nt-pin">Fixada</div>` : ""}</div>
+      ${photo ? `<img src="${ntPhoto(photo)}" alt="Foto da nota" loading="lazy">` : ""}</button>`;
+  }
+  // Reduz a foto no aparelho antes de enviar.
+  async function ntUpload(file) {
+    const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement("canvas");
+    cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    cv.getContext("2d").drawImage(bmp, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.82));
+    if (!blob) throw new Error("imagem inválida");
+    const r = await fetch("/api/photos", { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: blob, credentials: "same-origin" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return (await r.json()).id;
+  }
+  // Editor com gravação automática. `close` fecha; `changed` atualiza a lista em volta.
+  function ntEditor(room, n, close, changed) {
+    const el = document.createElement("div");
+    el.className = "tk-form nt-form";
+    el.innerHTML = `
+      <input class="tk-in" type="text" maxlength="80" aria-label="Título da nota" placeholder="Título">
+      <div class="notes-toolbar" role="toolbar" aria-label="Formatação">
+        <button type="button" data-cmd="bold" title="Negrito" aria-label="Negrito"><b>B</b></button>
+        <button type="button" data-cmd="italic" title="Itálico" aria-label="Itálico"><i>I</i></button>
+        <button type="button" data-cmd="strikeThrough" title="Tachado" aria-label="Tachado"><s>S</s></button>
+        <span class="tb-sep"></span>
+        <button type="button" data-cmd="insertUnorderedList" title="Lista" aria-label="Lista">•≡</button>
+        <button type="button" data-cmd="insertOrderedList" title="Lista numerada" aria-label="Lista numerada">1≡</button>
+      </div>
+      <div class="notes-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da nota" data-placeholder="Escreva aqui…"></div>
+      <div class="nt-photos"></div>
+      <div class="tk-actions"><button type="button" class="tk-btn" data-pin style="flex:1"></button><button type="button" class="tk-btn" data-photo style="flex:1">Adicionar foto</button><input type="file" accept="image/*" hidden></div>
+      <div class="tk-actions"><button type="button" class="tk-btn danger" data-del>Excluir</button><button type="button" class="tk-btn primary" data-ok>Pronto</button></div>`;
+    const title = el.querySelector(".tk-in"), ed = el.querySelector(".notes-editor"), bar = el.querySelector(".notes-toolbar");
+    const pin = el.querySelector("[data-pin]"), file = el.querySelector("input[type=file]"), addPhoto = el.querySelector("[data-photo]"), photos = el.querySelector(".nt-photos");
+    title.value = n.title;
+    ed.innerHTML = notesToHtml(n.html);
+    const saved = () => { scheduleSave(); changed(); };
+    const drawPin = () => { pin.textContent = n.pin ? "Desafixar" : "Fixar no topo"; };
+    const drawPhotos = () => {
+      photos.innerHTML = (n.photos || []).map(id => `<div class="nt-photo"><img src="${ntPhoto(id)}" alt="Foto da nota" data-view="${escapeHtml(id)}"><button type="button" data-rm="${escapeHtml(id)}" aria-label="Tirar foto">×</button></div>`).join("");
+    };
+    drawPin(); drawPhotos();
+    const store = () => { const clean = sanitizeNotesHtml(ed.innerHTML); n.html = notesIsEmpty(clean) ? "" : clean; saved(); };
+    title.addEventListener("input", () => { n.title = title.value; saved(); });
+    ed.addEventListener("input", store);
+    ed.addEventListener("paste", (e) => {
+      e.preventDefault();
+      const html = e.clipboardData.getData("text/html"), text = e.clipboardData.getData("text/plain");
+      document.execCommand("insertHTML", false, html ? sanitizeNotesHtml(html) : escapeHtml(text).replace(/\n/g, "<br>"));
+    });
+    const drawBar = () => { for (const b of bar.querySelectorAll("[data-cmd]")) { let on = false; try { on = document.queryCommandState(b.dataset.cmd); } catch {} b.classList.toggle("active", on); } };
+    ed.addEventListener("keyup", drawBar); ed.addEventListener("mouseup", drawBar);
+    bar.addEventListener("mousedown", e => e.preventDefault()); // mantém a seleção do texto
+    bar.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-cmd]");
+      if (!b) return;
+      ed.focus(); document.execCommand(b.dataset.cmd, false, null); drawBar(); store();
+    });
+    pin.addEventListener("click", () => { n.pin = !n.pin; drawPin(); saved(); });
+    addPhoto.addEventListener("click", () => file.click());
+    file.addEventListener("change", async () => {
+      const f = file.files[0];
+      file.value = "";
+      if (!f) return;
+      addPhoto.disabled = true; addPhoto.textContent = "Enviando…";
+      try { const id = await ntUpload(f); n.photos = [...(n.photos || []), id]; drawPhotos(); saved(); }
+      catch (err) { showToast("Não foi possível enviar a foto. Tente de novo ou escolha outra imagem.", "error"); }
+      addPhoto.disabled = false; addPhoto.textContent = "Adicionar foto";
+    });
+    photos.addEventListener("click", (e) => {
+      const rm = e.target.closest("[data-rm]"), view = e.target.closest("[data-view]");
+      if (rm) { n.photos = n.photos.filter(x => x !== rm.dataset.rm); drawPhotos(); saved(); }
+      else if (view) { const v = document.getElementById("nt-viewer"); v.querySelector("img").src = ntPhoto(view.dataset.view); v.hidden = false; }
+    });
+    el.querySelector("[data-ok]").addEventListener("click", close);
+    el.querySelector("[data-del]").addEventListener("click", () => {
+      const at = room.noteCards.indexOf(n), blank = ntBlank(n);
+      if (at >= 0) room.noteCards.splice(at, 1);
+      close();
+      if (blank) return;
+      logActivity(`Nota excluída em <b>${escapeHtml(room.name)}</b>: "${escapeHtml(n.title || "Sem título")}"`);
+      tkChanged();
+      tkUndo("Nota excluída.", () => { room.noteCards.splice(at, 0, n); });
+    });
+    setTimeout(() => (n.title ? ed : title).focus(), 0);
+    return el;
+  }
+  // Nota que ficou vazia some ao fechar.
+  function ntDropBlank(room, n) {
+    if (room.noteCards.includes(n) && ntBlank(n)) room.noteCards = room.noteCards.filter(x => x !== n);
+  }
+
+  // Painel do mapa: a nota abre no próprio lugar.
+  function renderRoomNotes(room, force = false) {
+    const box = document.getElementById("notes-list");
+    if (ntPanelOpen && ntPanelOpen.roomId !== room.id) ntPanelClose(false);
+    // Não recria o editor enquanto a pessoa escreve.
+    if (!force && ntPanelOpen && box.querySelector(".nt-inline")) return;
+    box.replaceChildren();
+    for (const n of ntSorted(room)) {
+      if (ntPanelOpen && ntPanelOpen.id === n.id) {
+        const wrap = document.createElement("div");
+        wrap.className = "nt-inline";
+        wrap.appendChild(ntEditor(room, n, () => ntPanelClose(true), () => updateDetailMeta(room)));
+        box.appendChild(wrap);
+      } else box.insertAdjacentHTML("beforeend", ntCardHtml(n));
+    }
+    if (!box.children.length) box.innerHTML = `<p class="tk-empty">Nenhuma nota neste cômodo.</p>`;
+  }
+  function ntPanelClose(redraw) {
+    const o = ntPanelOpen;
+    ntPanelOpen = null;
+    const r = o && state.rooms.find(x => x.id === o.roomId), n = r && (r.noteCards || []).find(x => x.id === o.id);
+    if (n) ntDropBlank(r, n);
+    if (redraw) { scheduleSave(); render(); }
+  }
+  document.getElementById("notes-list").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-note]"), r = currentRoom();
+    if (!c || !r) return;
+    ntPanelClose(false);
+    ntPanelOpen = { roomId: r.id, id: c.dataset.note };
+    renderRoomNotes(r, true);
+  });
+  document.getElementById("add-note").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = currentRoom(), input = document.getElementById("new-note"), title = input.value.trim();
+    if (!r || !title) return;
+    ntPanelClose(false);
+    ntPanelOpen = { roomId: r.id, id: ntNew(r, title).id };
+    input.value = "";
+    logActivity(`Nota criada em <b>${escapeHtml(r.name)}</b>: "${escapeHtml(title)}"`);
+    scheduleSave();
+    renderRoomNotes(r, true);
+    render();
+  });
+  document.getElementById("notes-go").addEventListener("click", () => {
+    const r = currentRoom();
+    if (!r) return;
+    ntPanelClose(true);
+    ntRoomId = r.id;
+    setView("notes");
+  });
+
+  // --- Página de notas ---
+  function renderNotesPage() {
+    if (!state) return;
+    let room = state.rooms.find(r => r.id === ntRoomId) || state.rooms[0];
+    ntRoomId = room ? room.id : null;
+    const count = r => (r.noteCards || []).length;
+    document.getElementById("nt-nav").innerHTML = state.rooms.map(r => `<button type="button" class="${r === room ? "on" : ""}" aria-pressed="${r === room}" data-room="${escapeHtml(r.id)}"><span>${escapeHtml(r.name || "Sem nome")}</span><small>${count(r) || ""}</small></button>`).join("");
+    const chips = document.getElementById("nt-chips"), left = chips.scrollLeft;
+    chips.innerHTML = state.rooms.map(r => `<button type="button" class="tk-chip ${r === room ? "on" : ""}" aria-pressed="${r === room}" data-room="${escapeHtml(r.id)}">${escapeHtml(r.name || "Sem nome")}</button>`).join("");
+    chips.scrollLeft = left;
+    document.getElementById("nt-title").textContent = room ? room.name || "Sem nome" : "Notas";
+    document.getElementById("nt-summary").textContent = room ? `${count(room)} nota${count(room) === 1 ? "" : "s"}` : "";
+    document.getElementById("nt-new").hidden = !room;
+    document.getElementById("nt-grid").innerHTML = room && count(room) ? ntSorted(room).map(ntCardHtml).join("") : `<p class="tk-empty">${room ? "Nenhuma nota neste cômodo." : "Crie um cômodo no mapa para guardar notas."}</p>`;
+  }
+  function ntOpenOnPage(room, n) {
+    const el = ntEditor(room, n, tkClose, renderNotesPage);
+    tkMount(el, () => { ntDropBlank(room, n); scheduleSave(); render(); if (currentView === "notes") renderNotesPage(); });
+  }
+  document.getElementById("notes-view").addEventListener("click", (e) => {
+    const nav = e.target.closest("[data-room]"), card = e.target.closest("[data-note]");
+    if (nav) { tkClose(); ntRoomId = nav.dataset.room; renderNotesPage(); return; }
+    const room = state.rooms.find(r => r.id === ntRoomId);
+    if (!room) return;
+    if (card) { const n = room.noteCards.find(x => x.id === card.dataset.note); if (n) ntOpenOnPage(room, n); }
+    else if (e.target.closest("#nt-new")) { tkClose(); ntOpenOnPage(room, ntNew(room)); renderNotesPage(); }
+  });
+  document.getElementById("nt-viewer").addEventListener("click", (e) => { e.currentTarget.hidden = true; });
+  // App deixado aberto de um dia para o outro: refaz "hoje" ao voltar.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !state) return;
+    if (currentView === "daily") renderDaily();
+    else if (currentView === "home") renderHome();
+  });
 
   let routineLastRuns = {};
   async function loadRoutineLastRuns() {
@@ -8050,7 +8159,7 @@
   const detailMeta = document.getElementById("detail-meta");
   const tabCountTasks = document.getElementById("tab-count-tasks");
   const devicesWidgetCount = document.getElementById("devices-widget-count");
-  const tabDotNotes = document.getElementById("tab-dot-notes");
+  const tabCountNotes = document.getElementById("tab-count-notes");
   const devicesEmptyMsg = document.getElementById("devices-empty-msg");
 
   let activeDetailTab = "tasks";
@@ -8059,7 +8168,6 @@
     for (const t of detailTabs) t.classList.toggle("active", t.dataset.tab === name);
     for (const p of detailPanels) p.hidden = (p.dataset.panel !== name);
     if (name === "tasks") setTimeout(() => document.getElementById("new-item")?.focus(), 0);
-    if (name === "notes") setTimeout(() => document.getElementById("notes")?.focus(), 0);
   }
   for (const t of detailTabs) t.addEventListener("click", () => setDetailTab(t.dataset.tab));
 
@@ -8075,24 +8183,24 @@
 
   function updateDetailMeta(room) {
     if (!room) { detailMeta.textContent = ""; return; }
-    const tasksTotal = (room.items || []).length;
-    const tasksDone = (room.items || []).filter(i => i.done).length;
+    const tasksOpen = (room.items || []).filter(t => !tkIsDone(t)).length;
     const devsCount = (room.devices || []).length;
-    const notesLen = (room.notes || "").trim().length;
+    const notesCount = (room.noteCards || []).length;
     const parts = [];
-    if (tasksTotal) parts.push(`${tasksDone}/${tasksTotal} ${tasksTotal === 1 ? "tarefa" : "tarefas"}`);
+    if (tasksOpen) parts.push(`${tasksOpen} ${tasksOpen === 1 ? "tarefa" : "tarefas"}`);
     if (devsCount) parts.push(`${devsCount} ${devsCount === 1 ? "dispositivo" : "dispositivos"}`);
-    if (notesLen) parts.push(`notas`);
+    if (notesCount) parts.push(`${notesCount} ${notesCount === 1 ? "nota" : "notas"}`);
     detailMeta.textContent = parts.join(" · ") || "Sem nada por aqui ainda";
 
     // Tab badges
-    if (tasksTotal) { tabCountTasks.hidden = false; tabCountTasks.textContent = tasksTotal; }
+    if (tasksOpen) { tabCountTasks.hidden = false; tabCountTasks.textContent = tasksOpen; }
     else tabCountTasks.hidden = true;
     if (devicesWidgetCount) {
       if (devsCount) { devicesWidgetCount.hidden = false; devicesWidgetCount.textContent = devsCount; }
       else devicesWidgetCount.hidden = true;
     }
-    tabDotNotes.hidden = notesLen === 0;
+    tabCountNotes.hidden = notesCount === 0;
+    tabCountNotes.textContent = notesCount;
   }
 
   // ===== Home (dashboard) =====
@@ -8164,13 +8272,10 @@
   }
 
   // Helpers de ação reaproveitados pelos widgets.
-  function homeToggleDaily(id) {
-    const t = (state.dailyTasks || []).find(x => x.id === id);
-    if (!t) return;
-    const k = dateKey(new Date());
-    t.done = t.done || {};
-    if (t.done[k]) delete t.done[k]; else t.done[k] = true;
-    scheduleSave(); renderHome();
+  // Pendentes de hoje (com atrasadas) e as já feitas hoje, de todos os cômodos.
+  function homeTasks() {
+    const today = tkToday();
+    return { open: TC.pending(state, today), done: TC.all(state).filter(({ t }) => TC.doneToday(t, today) || (t.done && t.doneAt === today)) };
   }
   function homeBuyGrocery(id) {
     const it = (state.groceries || []).find(x => x.id === id);
@@ -8186,22 +8291,19 @@
     tarefas: {
       title: "Tarefas do dia", icon: "check", view: "daily",
       build() {
-        const now = new Date(), dow = now.getDay(), tKey = dateKey(now);
-        const todays = (state.dailyTasks || []).filter(t => !t.days || !t.days.length || t.days.includes(dow));
-        if (!todays.length) return { body: `<div class="home-empty-mini">Nada para hoje. 🎉</div>` };
-        const done = todays.filter(t => t.done && t.done[tKey]).length;
-        const sorted = [...todays].sort((a, b) => (!!(a.done && a.done[tKey])) - (!!(b.done && b.done[tKey])));
-        const pct = todays.length ? Math.round(done / todays.length * 100) : 0;
-        const rows = sorted.slice(0, 4).map(t => {
-          const on = !!(t.done && t.done[tKey]);
+        const { open, done } = homeTasks(), total = open.length + done.length;
+        if (!total) return { body: `<div class="home-empty-mini">Nada para hoje. 🎉</div>` };
+        const pct = Math.round(done.length / total * 100);
+        const rows = [...open, ...done].slice(0, 4).map(({ t, room }) => {
+          const on = tkIsDone(t);
           return `<div class="home-row ${on ? "done" : ""}">
-            <button class="home-check ${on ? "on" : ""}" data-daily="${t.id}" aria-label="Concluir">${svgIcon("check", 14)}</button>
-            <span class="hr-name">${escapeHtml(t.name)}</span></div>`;
+            <button class="home-check ${on ? "on" : ""}" data-tk-check="${escapeHtml(t.id)}" aria-label="${on ? "Reabrir" : "Concluir"}">${svgIcon("check", 14)}</button>
+            <span class="hr-name">${escapeHtml(t.text)}${room ? ` <span style="color:var(--muted)">· ${escapeHtml(room.name)}</span>` : ""}</span></div>`;
         }).join("");
-        const body = `<div class="home-metric"><span class="hm-big">${done}/${todays.length}</span><span class="hm-unit">feitas hoje</span></div>` +
+        const body = `<div class="home-metric"><span class="hm-big">${done.length}/${total}</span><span class="hm-unit">feitas hoje</span></div>` +
           `<div class="home-prog"><span data-w="${pct}"></span></div>${rows}` +
-          (todays.length > 4 ? `<div class="home-empty-mini">+${todays.length - 4} tarefa(s)…</div>` : "");
-        return { body, mount(el) { for (const b of el.querySelectorAll("[data-daily]")) b.addEventListener("click", () => homeToggleDaily(b.dataset.daily)); } };
+          (total > 4 ? `<div class="home-empty-mini">+${total - 4} tarefa(s)…</div>` : "");
+        return { body };
       },
     },
     casa: {
@@ -8371,8 +8473,7 @@
           ${wxHtml}
         </div>`;
         // Resumo do dia (preenche o herói e serve de relance rápido).
-        const dow = now.getDay(), tKey = dateKey(now);
-        const pendTasks = (state.dailyTasks || []).filter(t => (!t.days || !t.days.length || t.days.includes(dow)) && !(t.done && t.done[tKey])).length;
+        const pendTasks = homeTasks().open.length;
         const pendMkt = (state.groceries || []).filter(i => !i.bought).length;
         let lit = 0;
         if (haEnabled) for (const [eid, ent] of haEntities) { const dm = entityDomain(eid); if ((dm === "light" || dm === "switch") && ent.state === "on") lit++; }
@@ -9030,7 +9131,9 @@
       `<div class="alert-row"><div class="ar-name">Queda de energia<div class="sub">quando rodar na bateria</div></div>${sw("power", cfg.power.enabled)}</div>` +
       `<div class="alert-row"><div class="ar-name">Queda de internet<div class="sub">quando a conexão cair/voltar</div></div>${sw("internet", (cfg.internet || {}).enabled)}</div>` +
       `<div class="alert-row"><div class="ar-name">Resumo diário<div class="sub">push com o status do servidor</div></div>
-        <input type="time" data-alert-time="daily" value="${cfg.daily.time || "08:00"}" style="${cfg.daily.enabled ? "" : "opacity:.5"}">${sw("daily", cfg.daily.enabled)}</div>`;
+        <input type="time" data-alert-time="daily" value="${cfg.daily.time || "08:00"}" style="${cfg.daily.enabled ? "" : "opacity:.5"}">${sw("daily", cfg.daily.enabled)}</div>` +
+      `<div class="alert-row"><div class="ar-name">Tarefas do dia<div class="sub">um aviso com tudo que está pendente</div></div>
+        <input type="time" data-alert-time="tasks" value="${cfg.tasks.time || "09:00"}" style="${cfg.tasks.enabled ? "" : "opacity:.5"}">${sw("tasks", cfg.tasks.enabled)}</div>`;
   }
   document.getElementById("alerts-save")?.addEventListener("click", async () => {
     const body = document.getElementById("alerts-body");
@@ -9045,6 +9148,7 @@
       power: { enabled: on("power") },
       internet: { enabled: on("internet") },
       daily: { enabled: on("daily"), time: timeEl ? timeEl.value : "08:00" },
+      tasks: { enabled: on("tasks"), time: (body.querySelector(`input[data-alert-time="tasks"]`) || {}).value || "09:00" },
     };
     const r = await api("PUT", "/alerts/config", payload);
     if (r.ok) { showToast("Alertas salvos", "info"); renderAlertsConfig(); }
@@ -10246,9 +10350,11 @@
   // ===== View switcher =====
   const VIEW_KEY = "homeOS/view";
   // O app sempre abre no Controle (tela inicial); a última aba só vale dentro da sessão.
-  let currentView = "remote";
-  const KNOWN_VIEWS = new Set(["remote", "home", "map", "grocery", "routines", "profile", "server", "daily"]);
+  let currentView = new URLSearchParams(location.search).get("view") === "daily" ? "daily" : "remote"; // ?view=daily: toque no aviso de tarefas
+  if (location.search.includes("view=")) history.replaceState(null, "", location.pathname);
+  const KNOWN_VIEWS = new Set(["remote", "home", "map", "grocery", "routines", "profile", "server", "daily", "notes"]);
   function setView(v) {
+    tkClose();
     currentView = KNOWN_VIEWS.has(v) ? v : "home";
     localStorage.setItem(VIEW_KEY, currentView);
     if (currentView !== "server") stopHealthStream();
@@ -10260,9 +10366,10 @@
     appShell.classList.toggle("view-routines", currentView === "routines");
     appShell.classList.toggle("view-server", currentView === "server");
     appShell.classList.toggle("view-daily", currentView === "daily");
+    appShell.classList.toggle("view-notes", currentView === "notes");
     appShell.classList.toggle("view-remote", currentView === "remote");
     for (const btn of document.querySelectorAll(".view-tab")) {
-      btn.classList.toggle("active", btn.dataset.view === currentView);
+      btn.classList.toggle("active", btn.dataset.view === (currentView === "notes" ? "map" : currentView));
     }
     const hl = document.getElementById("home-logo");
     if (hl) hl.classList.toggle("home-active", currentView === "home");
@@ -10281,6 +10388,8 @@
       loadRoutineLastRuns();
     } else if (currentView === "daily") {
       renderDaily();
+    } else if (currentView === "notes") {
+      renderNotesPage();
     } else if (currentView === "remote") {
       renderRemote();
     }
@@ -10311,7 +10420,8 @@
       { v: "home", t: "Resumo", ic: "dashboard" },
       { v: "map", t: "Casa (mapa)", ic: "home" },
       { v: "grocery", t: "Mercado", ic: "cart" },
-      { v: "daily", t: "Tarefas diárias", ic: "check" },
+      { v: "daily", t: "Tarefas", ic: "check" },
+      { v: "notes", t: "Notas dos cômodos", ic: "pencil" },
       { v: "routines", t: "Rotinas", ic: "calendar" },
       { v: "server", t: "Servidor", ic: "server" },
       { v: "profile", t: "Configurações", ic: "gear" },

@@ -1,7 +1,7 @@
 // homeOS service worker — shell offline básico, sem tocar em /api.
-const CACHE = "homeos-v41";
+const CACHE = "homeos-v42";
 const SHELL = [
-  "/", "/index.html", "/manifest.webmanifest",
+  "/", "/index.html", "/tasks-core.js?v=2", "/manifest.webmanifest",
   "/icon-192.png", "/icon-512.png",
   "/icon-192-maskable.png", "/icon-512-maskable.png",
 ];

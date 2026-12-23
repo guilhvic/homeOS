@@ -16,6 +16,7 @@ const STATE_LIMIT_BYTES = 1024 * 1024; // 1 MB por usuário
 // Garante que o diretório do banco existe (ex: DB_PATH=/data/data.db em container)
 fs.mkdirSync(path.dirname(path.resolve(DB_PATH)), { recursive: true });
 const db = new Database(DB_PATH);
+const TasksCore = require("./tasks-core.js");
 db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
@@ -415,10 +416,55 @@ app.put("/api/state", authRequired, (req, res) => {
   const serialized = JSON.stringify(state);
   if (serialized.length > STATE_LIMIT_BYTES)
     return res.status(413).json({ error: "state acima do limite (1 MB)" });
+  // Uma aba aberta com o app antigo apagaria as tarefas e notas no formato novo.
+  if (state.taskV !== TasksCore.VERSION && loadUserState(req.user).taskV === TasksCore.VERSION)
+    return res.status(409).json({ error: "app desatualizado, recarregue a página" });
   db.prepare("UPDATE users SET state = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
     .run(serialized, req.user.id);
   res.status(204).end();
 });
+
+// --- Fotos das notas ---
+// Ficam em disco, ao lado do banco; o state guarda só os ids.
+const PHOTOS_DIR = path.join(path.dirname(path.resolve(DB_PATH)), "photos");
+const PHOTO_ID = /^[a-f0-9]{32}$/;
+app.post("/api/photos", authRequired, express.raw({ type: "image/jpeg", limit: "6mb" }), (req, res) => {
+  const b = req.body;
+  if (!Buffer.isBuffer(b) || b.length < 4 || b[0] !== 0xff || b[1] !== 0xd8 || b[2] !== 0xff)
+    return res.status(400).json({ error: "envie uma imagem JPEG" });
+  const id = crypto.randomBytes(16).toString("hex");
+  try {
+    const dir = path.join(PHOTOS_DIR, String(req.user.id));
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, id + ".jpg"), b);
+  } catch (e) {
+    console.error("Foto não gravada:", e.message);
+    return res.status(500).json({ error: "não foi possível gravar a foto" });
+  }
+  res.json({ id });
+});
+app.get("/api/photos/:id", authRequired, (req, res) => {
+  if (!PHOTO_ID.test(req.params.id)) return res.status(404).end();
+  res.set("Cache-Control", "private, max-age=31536000, immutable");
+  res.set("X-Content-Type-Options", "nosniff");
+  res.type("image/jpeg");
+  res.sendFile(path.join(PHOTOS_DIR, String(req.user.id), req.params.id + ".jpg"), (err) => {
+    if (err && !res.headersSent) { res.removeHeader("Cache-Control"); res.status(404).end(); }
+  });
+});
+// Apaga fotos que nenhuma nota usa há mais de 7 dias (a folga cobre o "Desfazer").
+function cleanPhotos() {
+  const cutoff = Date.now() - 7 * 86400000;
+  for (const u of db.prepare("SELECT id, state FROM users").all()) {
+    const dir = path.join(PHOTOS_DIR, String(u.id));
+    let files; try { files = fs.readdirSync(dir); } catch { continue; }
+    for (const f of files) {
+      if (String(u.state || "").includes(f.replace(/\.jpg$/, ""))) continue;
+      try { const p = path.join(dir, f); if (fs.statSync(p).mtimeMs < cutoff) fs.unlinkSync(p); } catch {}
+    }
+  }
+}
+setInterval(() => { try { cleanPhotos(); } catch {} }, 24 * 60 * 60 * 1000).unref();
 
 // --- Home Assistant proxy (per-user) ---
 const HA_DOMAINS = new Set([
@@ -661,6 +707,10 @@ app.put("/api/alerts/config", authRequired, (req, res) => {
     alertConfig.daily.enabled = !!b.daily.enabled;
     if (typeof b.daily.time === "string" && /^\d{2}:\d{2}$/.test(b.daily.time)) alertConfig.daily.time = b.daily.time;
   }
+  if (b.tasks) {
+    alertConfig.tasks.enabled = !!b.tasks.enabled;
+    if (typeof b.tasks.time === "string" && /^\d{2}:\d{2}$/.test(b.tasks.time)) alertConfig.tasks.time = b.tasks.time;
+  }
   saveAlertConfig();
   res.json(alertConfig);
 });
@@ -691,6 +741,7 @@ const ALERT_DEFAULTS = {
   power: { enabled: true },
   internet: { enabled: true },
   daily: { enabled: false, time: "08:00" },
+  tasks: { enabled: true, time: "09:00" },
 };
 const ALERT_MARGIN = { disk: 5, temp: 7, mem: 5 }; // histerese (rearma abaixo de hi - margem)
 function loadAlertConfig() {
@@ -1966,6 +2017,27 @@ async function maybeSendDailySummary(now, hhmm) {
   }
 }
 
+// Aviso único do dia com tudo que está pendente (atrasadas + as de hoje).
+// O último dia enviado fica em disco para um reinício não repetir o aviso; se o
+// servidor estava fora do ar na hora marcada, ainda envia até 3 horas depois.
+const TASKS_SENT_FILE = PUSH_DIR + "/tasks-digest.json";
+let tasksSentDay = null;
+try { tasksSentDay = JSON.parse(fs.readFileSync(TASKS_SENT_FILE, "utf8")).day; } catch {}
+function maybeSendTasksDigest(now) {
+  const cfg = alertConfig.tasks || {};
+  if (!cfg.enabled) return;
+  const [h, m] = (cfg.time || "09:00").split(":").map(Number);
+  const late = now.getHours() * 60 + now.getMinutes() - (h * 60 + m);
+  const today = TasksCore.key(now);
+  if (late < 0 || late > 180 || tasksSentDay === today) return;
+  tasksSentDay = today;
+  try { fs.writeFileSync(TASKS_SENT_FILE, JSON.stringify({ day: today })); } catch {}
+  for (const u of db.prepare("SELECT * FROM users").all()) {
+    const d = TasksCore.digest(TasksCore.migrate(loadUserState(u), today), today);
+    if (d) sendPushToUser(u.id, { ...d, tag: "homeos-tasks", url: "/?view=daily" }).catch(() => {});
+  }
+}
+
 // Estado anterior de cada gatilho por estado, p/ disparar só na borda de subida.
 const stateEdge = new Map(); // `${userId}:${routineId}` -> bool
 async function tickScheduler() {
@@ -1973,6 +2045,7 @@ async function tickScheduler() {
   const nowMin = Math.floor(now.getTime() / 60000);
   const hhmm = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
   await maybeSendDailySummary(now, hhmm).catch(() => {});
+  try { maybeSendTasksDigest(now); } catch (e) { console.error("Aviso de tarefas falhou:", e.message); }
   const users = db.prepare("SELECT * FROM users WHERE ha_url <> '' AND ha_token <> ''").all();
   for (const u of users) {
     const st = loadUserState(u);
@@ -2066,13 +2139,14 @@ app.get("/sw.js", (req, res) => {
 const BLOCKED_STATIC = new Set([
   ".env", "data.db", "server.js", "generate-icons.js",
   "package.json", "package-lock.json", "docker-compose.yml", "vapid.json",
+  "tasks-digest.json",
 ]);
 app.use((req, res, next) => {
   const clean = decodeURIComponent(req.path).replace(/^\/+/, "").toLowerCase();
   const first = clean.split("/")[0];
   if (
     BLOCKED_STATIC.has(clean) ||
-    first === "ha-config" || first === ".git" || first === "node_modules" ||
+    first === "ha-config" || first === "photos" || first === ".git" || first === "node_modules" ||
     clean.startsWith("data.db") ||   // WAL/SHM
     first.startsWith(".env")
   ) {
